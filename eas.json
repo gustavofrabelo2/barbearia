@@ -1,0 +1,51 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "autoIncrement": true
+    },
+    "demo-development": {
+      "extends": "development",
+      "channel": "demo-development",
+      "env": {
+        "BRAND": "demo"
+      }
+    },
+    "demo-preview": {
+      "extends": "preview",
+      "channel": "demo-preview",
+      "env": {
+        "BRAND": "demo"
+      }
+    },
+    "demo-production": {
+      "extends": "production",
+      "channel": "demo-production",
+      "env": {
+        "BRAND": "demo"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal"
+      }
+    },
+    "demo-production": {
+      "extends": "production"
+    }
+  }
+}
