@@ -332,6 +332,34 @@ select tests.falha(
   $$select public.set_appointment_status('d0000000-0000-0000-0000-0000000000b1', 'cancelado')$$,
   'STATUS_INVALIDO', 'funcao de status so aceita concluido ou falta'
 );
+select tests.falha(
+  format($$select public.reschedule_appointment(%L, %L, 'b0000000-0000-0000-0000-000000000002')$$,
+    (select id from public.appointments where starts_at = tests.hora('17:00')), tests.hora('09:00')),
+  'SEM_PERMISSAO', 'barbeiro nao empurra atendimento para a agenda de outro barbeiro'
+);
+select tests.roda(
+  format($$select public.reschedule_appointment(%L, %L)$$,
+    (select id from public.appointments where starts_at = tests.hora('17:00')), tests.hora('17:30'))
+);
+select tests.ok(
+  (select count(*) from public.appointments
+   where starts_at = tests.hora('17:30') and barber_id = 'b0000000-0000-0000-0000-000000000001') = 1,
+  'barbeiro remarca dentro da propria agenda'
+);
+
+-- Barbeiro rebaixado: mesmo com o vínculo antigo no cadastro, perde o acesso na hora.
+reset role;
+update public.user_roles set role = 'cliente' where user_id = tests.uid('barb@t.dev');
+select tests.entrar('barb@t.dev');
+select tests.ok(public.current_barber_id() is null, 'ex-barbeiro deixa de ser reconhecido como barbeiro');
+select tests.ok(
+  tests.linhas($$select 1 from public.appointments$$) = 0,
+  'ex-barbeiro nao ve mais a agenda (mesmo com vinculo antigo)'
+);
+select tests.falha(
+  $$select public.set_appointment_status('d0000000-0000-0000-0000-0000000000b1', 'concluido')$$,
+  'AGENDAMENTO_NAO_ENCONTRADO', 'ex-barbeiro nao altera mais nenhum atendimento'
+);
 
 -- =====================================================================
 -- Plano de assinatura: limite de serviços por ciclo

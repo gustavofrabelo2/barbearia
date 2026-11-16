@@ -29,11 +29,20 @@ as $$
 $$;
 
 -- ID do cadastro de barbeiro do usuário logado (vazio se não for barbeiro).
+-- Só vale enquanto a pessoa AINDA tem papel de barbeiro (ou admin, pois o dono
+-- também pode atender) e o cadastro está ativo. Assim, quem foi rebaixado ou
+-- desativado perde o acesso à agenda na hora, mesmo que o vínculo antigo exista.
 create or replace function public.current_barber_id()
 returns uuid
 language sql stable security definer set search_path = ''
 as $$
-  select id from public.barbers where user_id = (select auth.uid()) limit 1;
+  select b.id
+  from public.barbers b
+  join public.user_roles r on r.user_id = b.user_id
+  where b.user_id = (select auth.uid())
+    and b.active
+    and r.role in ('barbeiro', 'admin')
+  limit 1;
 $$;
 
 -- ---------- updated_at automático ----------

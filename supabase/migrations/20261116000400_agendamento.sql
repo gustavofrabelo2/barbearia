@@ -429,6 +429,11 @@ begin
 
   if v_equipe then
     v_barber := coalesce(p_barber_id, v_a.barber_id);
+    -- Só o admin pode passar o atendimento para outro barbeiro.
+    -- O barbeiro remarca apenas dentro da própria agenda.
+    if v_barber <> v_a.barber_id and not public.is_admin() then
+      raise exception 'SEM_PERMISSAO';
+    end if;
     if not exists (select 1 from public.barbers where id = v_barber and active) then
       raise exception 'BARBEIRO_INVALIDO';
     end if;

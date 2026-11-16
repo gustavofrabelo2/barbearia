@@ -126,6 +126,11 @@ begin
   values (p_user_id, p_role, auth.uid())
   on conflict (user_id) do update
     set role = excluded.role, updated_by = excluded.updated_by;
+
+  -- Quem volta a ser cliente perde também o vínculo com o cadastro de barbeiro.
+  if p_role = 'cliente' then
+    update public.barbers set user_id = null where user_id = p_user_id;
+  end if;
 end;
 $$;
 

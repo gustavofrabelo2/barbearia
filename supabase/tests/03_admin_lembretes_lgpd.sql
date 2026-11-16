@@ -85,6 +85,13 @@ select tests.ok(
   'desvincular devolve o papel cliente'
 );
 
+select tests.roda(format($$select public.admin_link_barber('b0000000-0000-0000-0000-000000000001', %L)$$, tests.uid('cli2@t.dev')));
+select tests.roda(format($$select public.admin_set_role(%L, 'cliente')$$, tests.uid('cli2@t.dev')));
+select tests.ok(
+  (select user_id is null from public.barbers where id = 'b0000000-0000-0000-0000-000000000001'),
+  'rebaixar um barbeiro para cliente desfaz o vinculo com o cadastro de barbeiro'
+);
+
 select tests.falha(
   format($$select public.admin_set_role(%L, 'cliente')$$, tests.uid('admin@t.dev')),
   'ULTIMO_ADMIN', 'o unico admin nao consegue se rebaixar (a barbearia nunca fica sem admin)'
