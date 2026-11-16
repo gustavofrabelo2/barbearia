@@ -44,13 +44,17 @@
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "~19.3.0",
+    "embedded-postgres": "^18.6.0-beta.19",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "eslint-config-prettier": "^10.1.8",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.14",
+    "pg": "^8.23.1",
     "prettier": "^3.10.1",
+    "supabase": "^3.2.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
@@ -68,8 +72,9 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > src/types/database.ts"
+    "db:test": "node scripts/testar-banco.mjs",
+    "db:types": "node scripts/gerar-tipos.mjs",
+    "db:types:supabase": "supabase gen types typescript --local > src/types/database.ts"
   },
   "private": true
 }
