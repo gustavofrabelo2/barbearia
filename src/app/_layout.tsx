@@ -1,3 +1,5 @@
+import type { Session } from '@supabase/supabase-js';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,12 +9,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { fonts } from '@/brand';
+import { iniciarOuvinteDeSessao, useSessao, useSessaoCarregando } from '@/features/auth/sessao';
 import { ThemeProvider, useTheme } from '@/theme';
 
 // Mantém a tela de abertura até as fontes da marca carregarem.
 void SplashScreen.preventAutoHideAsync();
 
-function Navegacao() {
+const queryClient = new QueryClient();
+
+function Navegacao({ sessao }: { sessao: Session | null }) {
   const { colors, mode } = useTheme();
   return (
     <>
@@ -22,28 +27,43 @@ function Navegacao() {
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
         }}
-      />
+      >
+        {/* Sem sessão: só o fluxo de entrada. Com sessão: a tela principal. */}
+        <Stack.Protected guard={!sessao}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!sessao}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }
 
 export default function RootLayout() {
   const [fontesCarregadas, erroFontes] = useFonts(fonts);
+  const sessao = useSessao();
+  const carregandoSessao = useSessaoCarregando();
+  const prontoParaMostrar = (fontesCarregadas || !!erroFontes) && !carregandoSessao;
 
   useEffect(() => {
-    if (fontesCarregadas || erroFontes) {
-      void SplashScreen.hideAsync();
-    }
-  }, [fontesCarregadas, erroFontes]);
+    iniciarOuvinteDeSessao();
+  }, []);
 
-  if (!fontesCarregadas && !erroFontes) return null;
+  useEffect(() => {
+    if (prontoParaMostrar) void SplashScreen.hideAsync();
+  }, [prontoParaMostrar]);
+
+  if (!prontoParaMostrar) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <Navegacao />
-        </ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <Navegacao sessao={sessao} />
+          </ThemeProvider>
+        </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

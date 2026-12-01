@@ -1,0 +1,46 @@
+import { apenasNumeros } from '@/lib/formato';
+import { supabase } from '@/lib/supabase';
+
+export interface DadosCadastro {
+  nomeCompleto: string;
+  telefone: string;
+  email: string;
+  senha: string;
+  aceitouTermos: boolean;
+  aceitaMarketing: boolean;
+}
+
+/**
+ * Cria a conta no Supabase Auth. O papel do usuário (sempre "cliente" ao
+ * nascer) e o registro dos consentimentos ficam a cargo do gatilho
+ * `_handle_new_user` no banco — o app nunca decide isso.
+ *
+ * `logadoDeImediato` diz se já veio sessão (projeto sem confirmação de
+ * e-mail) ou se a pessoa precisa confirmar o e-mail antes de entrar.
+ */
+export async function cadastrar(dados: DadosCadastro): Promise<{ logadoDeImediato: boolean }> {
+  const { data, error } = await supabase.auth.signUp({
+    email: dados.email.trim(),
+    password: dados.senha,
+    options: {
+      data: {
+        full_name: dados.nomeCompleto.trim(),
+        phone: apenasNumeros(dados.telefone),
+        accepted_terms: dados.aceitouTermos ? 'true' : 'false',
+        marketing_opt_in: dados.aceitaMarketing ? 'true' : 'false',
+      },
+    },
+  });
+  if (error) throw error;
+  return { logadoDeImediato: data.session !== null };
+}
+
+export async function entrar(email: string, senha: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+  if (error) throw error;
+}
+
+export async function sair(): Promise<void> {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
