@@ -115,6 +115,7 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-font',
     'expo-localization',
+    'expo-asset',
   ],
 
   experiments: {

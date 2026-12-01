@@ -6,6 +6,8 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
+    // Só os tipos globais que o projeto usa de fato (process.env e os testes do Jest).
+    "types": ["jest", "node"],
     "paths": {
       "@/*": ["./src/*"],
       "@brands/*": ["./brands/*"]
