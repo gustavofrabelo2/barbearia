@@ -51,9 +51,9 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | # | Fase | Status |
 |---|---|---|
 | W0 | Plano + CLAUDE.md atualizado | feito |
-| W1 | Fundação: Vite, Tailwind, tema da marca em CSS, cliente Supabase, lógica migrada, componentes base, testes | em andamento |
-| W2 | Página pública da barbearia + Entrar + Criar conta + rotas protegidas | a fazer |
-| W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | a fazer |
+| W1 | Fundação: Vite, Tailwind, tema da marca em CSS, cliente Supabase, lógica migrada, componentes base, testes | feito |
+| W2 | Página pública da barbearia + Entrar + Criar conta + rotas protegidas | feito |
+| W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | feito (falta testar com banco real) |
 | W4 | Esqueci a senha / redefinir senha (link por e-mail volta para o site) | a fazer |
 | W5 | LGPD no perfil: editar dados, exportar dados (`export_my_data`), excluir conta (Edge Function) | a fazer |
 | W6 | Área do barbeiro: agenda do dia, concluir/falta, bloqueios de horário | a fazer |
@@ -63,6 +63,13 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | W10 | Publicação: Supabase na nuvem, Cloudflare Pages, domínio, URLs de redirecionamento do Auth | a fazer |
 | W11 | Kit de revenda: `brand:new` para site, `docs/NOVA-BARBEARIA.md`, conta demo para o portfólio | a fazer |
 | W12 | Opcional: PWA (instalar na tela inicial), SEO da página pública | a fazer |
+
+## Pendências técnicas conhecidas
+
+- **Área do cliente nunca rodou contra um banco de verdade.** Sem Docker não dá para subir o Supabase local;
+  o caminho é criar um projeto Supabase de teste (grátis) na fase W10 ou antes, e então testar agendar/cancelar ponta a ponta.
+- **Tamanho do JavaScript** (~220 KB compactado): aceitável, mas dá para dividir por página (carregar a área do cliente só depois do login).
+- **Cache por usuário**: ao sair, os dados em memória são apagados (`src/main.tsx`) para a próxima pessoa no mesmo navegador não ver nada de quem saiu.
 
 ## Decisões pendentes (suas)
 

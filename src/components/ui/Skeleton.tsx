@@ -1,63 +1,18 @@
-import { useEffect } from 'react';
-import { type DimensionValue, type StyleProp, View, type ViewStyle } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
-
+import { juntarClasses } from '@/lib/classes';
 import { t } from '@/strings/pt-BR';
-import { useTheme } from '@/theme';
 
-export interface SkeletonProps {
-  largura?: DimensionValue;
-  altura?: number;
-  raio?: number;
-  style?: StyleProp<ViewStyle>;
+/** Bloco cinza pulsando, no lugar do conteúdo que ainda está carregando. */
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={juntarClasses('animate-pulse rounded-md bg-surface-alt', className)} />;
 }
 
-/** Bloco cinza pulsando no lugar do conteúdo enquanto ele carrega. */
-export function Skeleton({ largura = '100%', altura = 16, raio, style }: SkeletonProps) {
-  const { colors, radius } = useTheme();
-  const opacidade = useSharedValue(0.45);
-
-  useEffect(() => {
-    // Se o usuário pediu "reduzir movimento" no aparelho, o Reanimated não anima.
-    opacidade.value = withRepeat(withTiming(1, { duration: 750 }), -1, true);
-  }, [opacidade]);
-
-  const estilo = useAnimatedStyle(() => ({ opacity: opacidade.value }));
-
+/** Lista de blocos de carregamento (cartões). */
+export function SkeletonLista({ itens = 3, altura = 76 }: { itens?: number; altura?: number }) {
   return (
-    <Animated.View
-      style={[
-        {
-          width: largura,
-          height: altura,
-          borderRadius: raio ?? radius.sm,
-          backgroundColor: colors.surfaceAlt,
-        },
-        estilo,
-        style,
-      ]}
-    />
-  );
-}
-
-/** Lista de cartões "fantasma" para telas de lista em carregamento. */
-export function SkeletonLista({ itens = 3, altura = 84 }: { itens?: number; altura?: number }) {
-  const { spacing, radius } = useTheme();
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={t.comum.carregando}
-      style={{ gap: spacing.md }}
-    >
-      {Array.from({ length: itens }, (_, i) => (
-        <Skeleton key={i} altura={altura} raio={radius.lg} />
+    <div role="status" aria-label={t.comum.carregando} className="flex flex-col gap-3">
+      {Array.from({ length: itens }, (_, indice) => (
+        <div key={indice} style={{ height: altura }} className="animate-pulse rounded-lg bg-surface-alt" />
       ))}
-    </View>
+    </div>
   );
 }

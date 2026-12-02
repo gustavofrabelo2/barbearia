@@ -8,16 +8,6 @@ export const brand: BrandConfig = {
   slug: 'demo',
   appName: 'Navalha & Co.',
   shopName: 'Navalha & Co. Barbearia',
-  version: '1.0.0',
-
-  ios: { bundleIdentifier: 'com.suaempresa.barbearia.demo' },
-  android: { package: 'com.suaempresa.barbearia.demo' },
-  scheme: 'barbeariademo',
-
-  eas: {
-    projectId: null,
-    owner: null,
-  },
 
   // Troque pelos dados do projeto Supabase desta barbearia (Settings > API).
   // Em desenvolvimento local, o .env.local sobrescreve estes valores.
@@ -46,11 +36,11 @@ export const brand: BrandConfig = {
     onboarding: [
       {
         titulo: 'Agende em segundos',
-        texto: 'Escolha o serviço, o barbeiro e o horário que cabe no seu dia.',
+        texto: 'Escolha os serviços e o horário que cabe no seu dia, direto pelo celular.',
       },
       {
         titulo: 'Nunca perca a hora',
-        texto: 'A gente te lembra antes do horário. Precisou mudar? Remarque pelo app.',
+        texto: 'Seus horários ficam guardados na sua conta. Precisou desmarcar? Resolva pelo site.',
       },
       {
         titulo: 'Clube do assinante',
@@ -67,11 +57,5 @@ export const brand: BrandConfig = {
     loginGoogle: false,
     loginApple: false,
     fotoPerfil: false,
-  },
-
-  nativo: {
-    splashBackground: '#0E0E10',
-    adaptiveIconBackground: '#0E0E10',
-    notificationColor: '#D4A24C',
   },
 };

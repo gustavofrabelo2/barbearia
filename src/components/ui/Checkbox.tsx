@@ -1,63 +1,36 @@
-import { Check } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 
-import { vibrar } from '@/lib/haptics';
-import { useTheme } from '@/theme';
-
-import { AppText } from './AppText';
-
-export interface CheckboxProps {
-  marcado: boolean;
-  aoAlternar: (valor: boolean) => void;
-  /** Rótulo ao lado da caixa. */
-  children: ReactNode;
+interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> {
   erro?: string;
+  /** Texto ao lado da caixa (clicar nele também marca). */
+  children: ReactNode;
+  ref?: Ref<HTMLInputElement>;
 }
 
-/** Caixa de marcar com rótulo ao lado. Uso: aceite de termos, preferências. */
-export function Checkbox({ marcado, aoAlternar, children, erro }: CheckboxProps) {
-  const { colors, radius, spacing } = useTheme();
+export function Checkbox({ erro, children, ref, id, ...resto }: Props) {
+  const idGerado = useId();
+  const idCampo = id ?? idGerado;
+  const idErro = `${idCampo}-erro`;
 
   return (
-    <View style={{ gap: spacing.xs }}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: marcado }}
-        onPress={() => {
-          vibrar.selecao();
-          aoAlternar(!marcado);
-        }}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: spacing.sm,
-          minHeight: 44,
-          paddingVertical: spacing.xs,
-        }}
-      >
-        <View
-          style={{
-            width: 22,
-            height: 22,
-            marginTop: 2,
-            borderRadius: radius.sm,
-            borderWidth: 1,
-            borderColor: erro ? colors.error : marcado ? colors.primary : colors.border,
-            backgroundColor: marcado ? colors.primary : 'transparent',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {marcado ? <Check size={14} color={colors.onPrimary} /> : null}
-        </View>
-        <View style={{ flex: 1 }}>{children}</View>
-      </Pressable>
+    <div className="flex flex-col gap-1">
+      <label htmlFor={idCampo} className="flex cursor-pointer items-start gap-3">
+        <input
+          ref={ref}
+          id={idCampo}
+          type="checkbox"
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? idErro : undefined}
+          className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
+          {...resto}
+        />
+        <span className="text-sm">{children}</span>
+      </label>
       {erro ? (
-        <AppText variante="legenda" cor="error">
+        <p id={idErro} className="pl-8 text-sm text-error">
           {erro}
-        </AppText>
+        </p>
       ) : null}
-    </View>
+    </div>
   );
 }

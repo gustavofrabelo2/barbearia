@@ -21,7 +21,7 @@ import {
 // (NBSP) entre "R$" e o valor. Normalizamos para o teste não ficar frágil
 // por causa de um caractere invisível.
 function semEspacoFixo(texto: string): string {
-  return texto.replace(/ /g, ' ');
+  return texto.replace(/\u00A0/g, ' ');
 }
 
 describe('formatarPreco', () => {

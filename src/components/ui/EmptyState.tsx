@@ -1,66 +1,43 @@
-import { CircleAlert, type LucideIcon } from 'lucide-react-native';
-import { View } from 'react-native';
+import { CircleAlert, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { t } from '@/strings/pt-BR';
-import { useTheme } from '@/theme';
 
-import { AppText } from './AppText';
 import { Button } from './Button';
 
-export interface EmptyStateProps {
+interface PropsVazio {
   icone: LucideIcon;
   titulo: string;
-  texto?: string;
-  /** Botão opcional (ex.: "Agendar agora") */
-  acao?: { titulo: string; onPress: () => void };
+  texto: string;
+  children?: ReactNode;
 }
 
-/** Tela/trecho vazio: explica o que falta e, se fizer sentido, oferece uma ação. */
-export function EmptyState({ icone: Icone, titulo, texto, acao }: EmptyStateProps) {
-  const { colors, spacing } = useTheme();
+/** Quando não há nada para mostrar (lista vazia). */
+export function EmptyState({ icone: Icone, titulo, texto, children }: PropsVazio) {
   return (
-    <View style={{ alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.sm }}>
-      <View
-        style={{
-          width: 72,
-          height: 72,
-          borderRadius: 36,
-          backgroundColor: colors.surfaceAlt,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: spacing.sm,
-        }}
-      >
-        <Icone size={30} color={colors.primary} />
-      </View>
-      <AppText variante="subtitulo" centralizado>
-        {titulo}
-      </AppText>
-      {texto ? (
-        <AppText cor="textMuted" centralizado style={{ maxWidth: 320 }}>
-          {texto}
-        </AppText>
-      ) : null}
-      {acao ? (
-        <Button
-          titulo={acao.titulo}
-          onPress={acao.onPress}
-          larguraTotal={false}
-          style={{ marginTop: spacing.md, alignSelf: 'center' }}
-        />
-      ) : null}
-    </View>
+    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+      <span className="flex size-16 items-center justify-center rounded-full bg-surface-alt text-muted">
+        <Icone className="size-7" aria-hidden />
+      </span>
+      <h2 className="text-lg font-medium">{titulo}</h2>
+      <p className="max-w-sm text-muted">{texto}</p>
+      {children}
+    </div>
   );
 }
 
-/** Estado de erro padrão, com botão de tentar de novo. */
-export function ErrorState({ mensagem, aoTentarDeNovo }: { mensagem?: string; aoTentarDeNovo?: () => void }) {
+/** Quando a busca de dados falhou. */
+export function ErrorState({ mensagem, aoTentarDeNovo }: { mensagem: string; aoTentarDeNovo: () => void }) {
   return (
-    <EmptyState
-      icone={CircleAlert}
-      titulo={t.erros.tituloGenerico}
-      texto={mensagem ?? t.erros.generico}
-      acao={aoTentarDeNovo ? { titulo: t.comum.tentarDeNovo, onPress: aoTentarDeNovo } : undefined}
-    />
+    <div role="alert" className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+      <span className="flex size-16 items-center justify-center rounded-full bg-surface-alt text-error">
+        <CircleAlert className="size-7" aria-hidden />
+      </span>
+      <h2 className="text-lg font-medium">{t.erros.tituloGenerico}</h2>
+      <p className="max-w-sm text-muted">{mensagem}</p>
+      <Button variante="secundario" larguraTotal={false} onClick={aoTentarDeNovo}>
+        {t.comum.tentarDeNovo}
+      </Button>
+    </div>
   );
 }

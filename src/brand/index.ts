@@ -1,16 +1,17 @@
 import type { BrandConfig } from '@brands/types';
-
-import { brand as marcaAtiva, fonts, images, theme } from './active.generated';
+import { brand as marcaAtiva } from '@marca/brand.config';
+import { images } from '@marca/images';
+import { theme } from '@marca/theme';
 
 /**
- * Ponto único de acesso à marca ativa.
+ * Ponto único de acesso à marca ativa (escolhida no build por BRAND=<slug>).
  * Use sempre `import { brand } from '@/brand'`, nunca importe de brands/<slug> direto.
  */
 
-// Em desenvolvimento, o .env.local pode apontar o app para o Supabase local.
-// São valores públicos (URL e anon key), por isso podem usar EXPO_PUBLIC_.
-const urlLocal = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-const chaveLocal = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+// Em desenvolvimento, o .env.local pode apontar o site para o Supabase local.
+// São valores públicos (URL e anon key), por isso podem usar VITE_.
+const urlLocal = import.meta.env.VITE_SUPABASE_URL?.trim();
+const chaveLocal = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 
 export const brand: BrandConfig = {
   ...marcaAtiva,
@@ -22,4 +23,4 @@ export const brand: BrandConfig = {
 
 export const features = brand.features;
 
-export { fonts, images, theme };
+export { images, theme };

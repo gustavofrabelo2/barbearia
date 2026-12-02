@@ -1,44 +1,24 @@
-import { View } from 'react-native';
+import { juntarClasses } from '@/lib/classes';
 
-import { useTheme } from '@/theme';
+export type TomDoBadge = 'destaque' | 'sucesso' | 'aviso' | 'erro' | 'neutro';
 
-import { AppText } from './AppText';
+const TONS: Record<TomDoBadge, string> = {
+  destaque: 'bg-primary text-on-primary',
+  sucesso: 'bg-success text-on-status',
+  aviso: 'bg-warning text-on-status',
+  erro: 'bg-error text-on-status',
+  neutro: 'bg-surface-alt text-muted',
+};
 
-export type TomDoBadge = 'neutro' | 'destaque' | 'sucesso' | 'erro' | 'aviso';
-
-export interface BadgeProps {
-  texto: string;
-  tom?: TomDoBadge;
-}
-
-/** Etiqueta pequena de status (ex.: "Confirmado", "Assinante"). */
-export function Badge({ texto, tom = 'neutro' }: BadgeProps) {
-  const { colors, radius, spacing } = useTheme();
-
-  const cores = {
-    neutro: { fundo: colors.surfaceAlt, texto: 'textMuted', borda: colors.border },
-    destaque: { fundo: colors.primary, texto: 'onPrimary', borda: colors.primary },
-    sucesso: { fundo: colors.success, texto: 'onStatus', borda: colors.success },
-    erro: { fundo: colors.error, texto: 'onStatus', borda: colors.error },
-    aviso: { fundo: colors.warning, texto: 'onStatus', borda: colors.warning },
-  } as const;
-  const cor = cores[tom];
-
+export function Badge({ texto, tom = 'neutro' }: { texto: string; tom?: TomDoBadge }) {
   return (
-    <View
-      style={{
-        alignSelf: 'flex-start',
-        paddingHorizontal: spacing.sm,
-        paddingVertical: 3,
-        borderRadius: radius.full,
-        borderWidth: 1,
-        borderColor: cor.borda,
-        backgroundColor: cor.fundo,
-      }}
+    <span
+      className={juntarClasses(
+        'inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+        TONS[tom],
+      )}
     >
-      <AppText variante="rotulo" cor={cor.texto} maxFontSizeMultiplier={1.4}>
-        {texto}
-      </AppText>
-    </View>
+      {texto}
+    </span>
   );
 }

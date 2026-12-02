@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/*
+ * Liga as variáveis do tema da marca (geradas por src/theme/) às classes do Tailwind.
+ * Exemplos: bg-primary, text-on-primary, bg-surface, border-border, text-fg, text-muted,
+ * rounded-md, font-heading. Nunca escreva cor fixa no código: use estas classes.
+ */
+@theme inline {
+  --color-primary: var(--cor-primary);
+  --color-on-primary: var(--cor-on-primary);
+  --color-secondary: var(--cor-secondary);
+  --color-background: var(--cor-background);
+  --color-surface: var(--cor-surface);
+  --color-surface-alt: var(--cor-surface-alt);
+  --color-border: var(--cor-border);
+  --color-fg: var(--cor-text);
+  --color-muted: var(--cor-text-muted);
+  --color-success: var(--cor-success);
+  --color-error: var(--cor-error);
+  --color-warning: var(--cor-warning);
+  --color-on-status: var(--cor-on-status);
+  --color-overlay: var(--cor-overlay);
+
+  --radius-sm: var(--raio-sm);
+  --radius-md: var(--raio-md);
+  --radius-lg: var(--raio-lg);
+
+  --font-heading: var(--fonte-titulo);
+  --font-body: var(--fonte-corpo);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--cor-background);
+    color: var(--cor-text);
+    font-family: var(--fonte-corpo);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Foco visível para quem navega pelo teclado. */
+  :focus-visible {
+    outline: 2px solid var(--cor-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Títulos com a fonte e o estilo da marca. */
+  .titulo {
+    font-family: var(--fonte-titulo);
+    letter-spacing: var(--titulo-espacamento);
+    text-transform: var(--titulo-caixa);
+    line-height: 1.05;
+    font-weight: 400;
+  }
+}
+
+/* Respeita quem pediu menos animação no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

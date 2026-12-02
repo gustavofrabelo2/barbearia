@@ -1,98 +1,60 @@
-import { Eye, EyeOff } from 'lucide-react-native';
-import { useState, type ComponentPropsWithRef } from 'react';
-import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react';
+import { useId, useState, type InputHTMLAttributes, type Ref } from 'react';
 
+import { juntarClasses } from '@/lib/classes';
 import { t } from '@/strings/pt-BR';
-import { useTheme } from '@/theme';
 
-import { AppText } from './AppText';
-
-export interface InputProps extends TextInputProps {
+interface Props extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
   erro?: string;
-  dica?: string;
-  /** Campo de senha: esconde o texto e mostra o botão de exibir/ocultar */
+  /** Campo de senha com botão de mostrar/ocultar. */
   senha?: boolean;
-  ref?: ComponentPropsWithRef<typeof TextInput>['ref'];
+  ref?: Ref<HTMLInputElement>;
 }
 
-export function Input({ rotulo, erro, dica, senha = false, style, ref, ...resto }: InputProps) {
-  const { colors, radius, spacing, fonts, fontSize } = useTheme();
-  const [focado, setFocado] = useState(false);
-  const [oculto, setOculto] = useState(senha);
-
-  const corDaBorda = erro ? colors.error : focado ? colors.primary : colors.border;
+export function Input({ rotulo, erro, senha = false, id, className, type, ref, ...resto }: Props) {
+  const idGerado = useId();
+  const idCampo = id ?? idGerado;
+  const idErro = `${idCampo}-erro`;
+  const [visivel, setVisivel] = useState(false);
 
   return (
-    <View style={{ gap: spacing.xs }}>
-      <AppText variante="legenda" cor="textMuted">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={idCampo} className="text-sm font-medium">
         {rotulo}
-      </AppText>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          minHeight: 52,
-          borderWidth: 1,
-          borderColor: corDaBorda,
-          borderRadius: radius.md,
-          backgroundColor: colors.surfaceAlt,
-          paddingHorizontal: spacing.md,
-        }}
-      >
-        <TextInput
+      </label>
+      <div className="relative">
+        <input
           ref={ref}
-          accessibilityLabel={rotulo}
-          accessibilityHint={erro ?? dica}
-          placeholderTextColor={colors.textMuted}
-          selectionColor={colors.primary}
-          secureTextEntry={oculto}
-          maxFontSizeMultiplier={1.6}
-          onFocus={(evento) => {
-            setFocado(true);
-            resto.onFocus?.(evento);
-          }}
-          onBlur={(evento) => {
-            setFocado(false);
-            resto.onBlur?.(evento);
-          }}
-          style={[
-            {
-              flex: 1,
-              color: colors.text,
-              fontFamily: fonts.body,
-              fontSize: fontSize.md,
-              paddingVertical: spacing.sm,
-            },
-            style,
-          ]}
+          id={idCampo}
+          type={senha ? (visivel ? 'text' : 'password') : type}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? idErro : undefined}
+          // text-base (16px) evita o zoom automático do iPhone ao tocar no campo.
+          className={juntarClasses(
+            'min-h-12 w-full rounded-md border bg-surface-alt px-4 text-base text-fg placeholder:text-muted',
+            erro ? 'border-error' : 'border-border',
+            senha && 'pr-12',
+            className,
+          )}
           {...resto}
         />
         {senha ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={oculto ? t.comum.mostrarSenha : t.comum.ocultarSenha}
-            onPress={() => setOculto((valor) => !valor)}
-            hitSlop={12}
-            style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+          <button
+            type="button"
+            onClick={() => setVisivel((atual) => !atual)}
+            aria-label={visivel ? t.comum.ocultarSenha : t.comum.mostrarSenha}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-md text-muted hover:text-fg"
           >
-            {oculto ? (
-              <Eye size={20} color={colors.textMuted} />
-            ) : (
-              <EyeOff size={20} color={colors.textMuted} />
-            )}
-          </Pressable>
+            {visivel ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+          </button>
         ) : null}
-      </View>
+      </div>
       {erro ? (
-        <AppText variante="legenda" cor="error" accessibilityLiveRegion="polite">
+        <p id={idErro} className="text-sm text-error">
           {erro}
-        </AppText>
-      ) : dica ? (
-        <AppText variante="legenda" cor="textMuted">
-          {dica}
-        </AppText>
+        </p>
       ) : null}
-    </View>
+    </div>
   );
 }

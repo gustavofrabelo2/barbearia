@@ -1,18 +1,28 @@
 {
-  "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
     "strict": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
-    // Só os tipos globais que o projeto usa de fato (process.env e os testes do Jest).
-    "types": ["jest", "node"],
+    // Tipos globais: import.meta.env e imagens (Vite), describe/it/expect (Vitest), process (Node).
+    "types": ["vite/client", "vitest/globals", "node"],
     "paths": {
       "@/*": ["./src/*"],
-      "@brands/*": ["./brands/*"]
+      "@brands/*": ["./brands/*"],
+      // Para o TypeScript, a marca ativa é sempre a demo (todas seguem os mesmos tipos).
+      "@marca/*": ["./brands/demo/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["node_modules", "supabase/functions", "android", "ios", "dist"]
+  "include": ["src", "brands", "vite.config.ts"],
+  "exclude": ["node_modules", "supabase/functions", "dist"]
 }

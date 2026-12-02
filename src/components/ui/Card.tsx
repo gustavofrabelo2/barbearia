@@ -1,47 +1,37 @@
 import type { ReactNode } from 'react';
-import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { vibrar } from '@/lib/haptics';
-import { useTheme } from '@/theme';
+import { juntarClasses } from '@/lib/classes';
 
-export interface CardProps {
+interface Props {
   children: ReactNode;
-  /** Se informado, o cartão vira um botão */
-  onPress?: () => void;
-  /** Texto lido pelo leitor de tela quando o cartão é clicável */
-  rotuloAcessivel?: string;
-  /** Destaca com a cor da marca (item selecionado) */
+  /** Se informado, o cartão vira um botão (ex.: escolher serviço). */
+  aoClicar?: () => void;
+  /** Destaca o cartão como escolhido. */
   selecionado?: boolean;
-  style?: StyleProp<ViewStyle>;
+  rotuloAcessivel?: string;
+  className?: string;
 }
 
-export function Card({ children, onPress, rotuloAcessivel, selecionado = false, style }: CardProps) {
-  const { colors, radius, spacing } = useTheme();
-
-  const base: ViewStyle = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: selecionado ? 2 : 1,
-    borderColor: selecionado ? colors.primary : colors.border,
-    padding: spacing.md,
-  };
-
-  if (!onPress) {
-    return <View style={[base, style]}>{children}</View>;
-  }
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={rotuloAcessivel}
-      accessibilityState={{ selected: selecionado }}
-      onPress={() => {
-        vibrar.selecao();
-        onPress();
-      }}
-      style={({ pressed }) => [base, { opacity: pressed ? 0.8 : 1, minHeight: 44 }, style]}
-    >
-      {children}
-    </Pressable>
+export function Card({ children, aoClicar, selecionado = false, rotuloAcessivel, className }: Props) {
+  const classes = juntarClasses(
+    'block w-full rounded-lg border bg-surface p-4 text-left',
+    selecionado ? 'border-primary ring-1 ring-primary' : 'border-border',
+    aoClicar && 'cursor-pointer transition-colors hover:border-primary',
+    className,
   );
+
+  if (aoClicar) {
+    return (
+      <button
+        type="button"
+        onClick={aoClicar}
+        aria-pressed={selecionado}
+        aria-label={rotuloAcessivel}
+        className={classes}
+      >
+        {children}
+      </button>
+    );
+  }
+  return <div className={classes}>{children}</div>;
 }

@@ -1,4 +1,9 @@
-/** Imagens da marca usadas dentro do app. */
+import icone from './assets/icon.png';
+import logo from './assets/logo.png';
+
+/** Imagens da marca usadas no site. */
 export const images = {
-  logo: require('./assets/logo.png') as number,
+  logo,
+  /** Ícone da aba do navegador (favicon). */
+  icone,
 };

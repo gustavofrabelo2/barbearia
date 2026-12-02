@@ -2,30 +2,14 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # Dependências
 node_modules/
 
-# Expo
-.expo/
+# Site gerado pelo build
 dist/
-web-build/
-expo-env.d.ts
-
-# Nativo (gerado pelo prebuild / EAS)
-/ios
-/android
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
-google-services.json
-GoogleService-Info.plist
-
-# Metro
-.metro-health-check*
 
 # Supabase local
 supabase/.branches
@@ -38,9 +22,5 @@ yarn-debug.*
 yarn-error.*
 *.log
 .DS_Store
-*.pem
 *.tsbuildinfo
 coverage/
-
-# Arquivo gerado: aponta para a marca ativa
-src/brand/active.generated.ts

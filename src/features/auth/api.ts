@@ -23,6 +23,9 @@ export async function cadastrar(dados: DadosCadastro): Promise<{ logadoDeImediat
     email: dados.email.trim(),
     password: dados.senha,
     options: {
+      // O link de confirmação do e-mail volta para este mesmo site.
+      // (O endereço precisa estar liberado em Auth > URL Configuration no Supabase.)
+      emailRedirectTo: `${window.location.origin}/entrar`,
       data: {
         full_name: dados.nomeCompleto.trim(),
         phone: apenasNumeros(dados.telefone),

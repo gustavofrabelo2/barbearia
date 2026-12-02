@@ -1,49 +1,25 @@
-import { Image } from 'expo-image';
-import { View } from 'react-native';
-
 import { iniciais } from '@/lib/formato';
-import { useTheme } from '@/theme';
 
-import { AppText } from './AppText';
-
-export interface AvatarProps {
+interface Props {
   nome: string | null | undefined;
   url?: string | null;
+  /** Lado em px. */
   tamanho?: number;
 }
 
-/** Foto redonda; sem foto, mostra as iniciais do nome. */
-export function Avatar({ nome, url, tamanho = 48 }: AvatarProps) {
-  const { colors, fonts } = useTheme();
-
+/** Foto da pessoa, ou as iniciais do nome quando não há foto. */
+export function Avatar({ nome, url, tamanho = 48 }: Props) {
+  const estilo = { width: tamanho, height: tamanho, fontSize: tamanho * 0.38 };
+  if (url) {
+    return <img src={url} alt="" style={estilo} className="rounded-full object-cover" />;
+  }
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={nome ?? undefined}
-      style={{
-        width: tamanho,
-        height: tamanho,
-        borderRadius: tamanho / 2,
-        backgroundColor: colors.surfaceAlt,
-        borderWidth: 1,
-        borderColor: colors.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-      }}
+    <span
+      aria-hidden
+      style={estilo}
+      className="inline-flex items-center justify-center rounded-full bg-surface-alt font-medium text-muted"
     >
-      {url ? (
-        <Image source={{ uri: url }} style={{ width: tamanho, height: tamanho }} contentFit="cover" />
-      ) : (
-        <AppText
-          cor="primary"
-          maxFontSizeMultiplier={1}
-          style={{ fontFamily: fonts.bodyBold, fontSize: tamanho * 0.36 }}
-        >
-          {iniciais(nome)}
-        </AppText>
-      )}
-    </View>
+      {iniciais(nome)}
+    </span>
   );
 }
