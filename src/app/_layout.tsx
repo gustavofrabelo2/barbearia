@@ -33,7 +33,7 @@ function Navegacao({ sessao }: { sessao: Session | null }) {
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         <Stack.Protected guard={!!sessao}>
-          <Stack.Screen name="index" />
+          <Stack.Screen name="(cliente)" />
         </Stack.Protected>
       </Stack>
     </>
