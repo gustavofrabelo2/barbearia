@@ -13,7 +13,7 @@ O dono do projeto é desenvolvedor iniciante: **fale sempre em português do Bra
 - **Backend:** Supabase (Postgres, Auth, RLS, Edge Functions em Deno, Storage, pg_cron).
 - **Pagamentos:** Asaas (assinaturas e cobranças via checkout do próprio Asaas + webhooks).
 - **Lembretes:** e-mail disparado por Edge Function (no lugar do push do app).
-- **Hospedagem:** site estático (Cloudflare Pages recomendado), um projeto Supabase por barbearia.
+- **Hospedagem:** site estático. Demo do portfólio na Vercel Hobby; clientes pagantes em Vercel Pro ou Cloudflare Pages. Um projeto Supabase por barbearia. Passo a passo em `docs/PASSO-A-PASSO.md`.
 - **Dados:** TanStack Query (servidor); Zustand só para estado global local.
 - **Formulários:** react-hook-form + zod.
 - **UI:** componentes próprios em `src/components/ui/` sobre as variáveis do tema. lucide-react para ícones.
@@ -69,7 +69,8 @@ src/
   types/database.ts    tipos gerados do banco
 supabase/
   migrations/          todo o schema (nada criado pelo painel)
-  seed.sql             dados da marca demo
+  seed/vitrine.sql     dados da demo SEM contas (pode ir para a nuvem da demo)
+  seed/contas-locais.sql  contas com senha conhecida: SÓ local, nunca na nuvem
   functions/           Edge Functions (Deno)
   tests/               testes de RLS (pgTAP)
 scripts/               brand:new, testes do banco, geração de tipos

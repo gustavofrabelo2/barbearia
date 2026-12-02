@@ -1,9 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
 import { AtSign, CalendarCheck, Clock, Crown, MapPin, MessageCircle, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { brand, images } from '@/brand';
+import { BotaoVisitante } from '@/components/BotaoVisitante';
 import { classesDoBotao } from '@/components/ui/estilos';
+import { SkeletonLista } from '@/components/ui/Skeleton';
 import { useSessao } from '@/features/auth/sessao';
+import { listarServicos } from '@/features/servicos/api';
+import { formatarDuracao, formatarPreco } from '@/lib/formato';
 import { t } from '@/strings/pt-BR';
 
 // Um ícone para cada destaque da marca (na ordem); se houver mais destaques, repete.
@@ -12,7 +17,10 @@ const ICONES_DESTAQUE: LucideIcon[] = [CalendarCheck, Clock, Crown];
 /** Página pública da barbearia: apresentação, como funciona e contato. */
 export default function PaginaInicial() {
   const sessao = useSessao();
+  const navegar = useNavigate();
   const { contato } = brand;
+  // Serviços ativos são públicos (RLS libera leitura para visitante sem login).
+  const servicos = useQuery({ queryKey: ['servicos'], queryFn: listarServicos });
 
   return (
     <>
@@ -30,7 +38,38 @@ export default function PaginaInicial() {
             </Link>
           )}
         </div>
+        {sessao ? null : (
+          <div className="w-full max-w-sm">
+            <BotaoVisitante aoEntrar={() => void navegar('/app')} />
+          </div>
+        )}
       </section>
+
+      {/* Se o banco não responder, a seção some em vez de mostrar erro na vitrine. */}
+      {servicos.isError || servicos.data?.length === 0 ? null : (
+        <section aria-labelledby="titulo-servicos" className="border-t border-border">
+          <div className="mx-auto max-w-3xl px-4 py-14">
+            <h2 id="titulo-servicos" className="titulo mb-8 text-center text-4xl">
+              {t.publico.tituloServicos}
+            </h2>
+            {servicos.isPending ? <SkeletonLista itens={4} altura={64} /> : null}
+            <ul className="flex flex-col divide-y divide-border">
+              {servicos.data?.map((servico) => (
+                <li key={servico.id} className="flex items-start justify-between gap-4 py-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-medium">{servico.name}</span>
+                    {servico.description ? <span className="text-sm text-muted">{servico.description}</span> : null}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="font-medium text-primary">{formatarPreco(servico.price_cents)}</span>
+                    <span className="text-sm text-muted">{formatarDuracao(servico.duration_min)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="titulo-destaques" className="border-t border-border bg-surface">
         <div className="mx-auto max-w-5xl px-4 py-14">

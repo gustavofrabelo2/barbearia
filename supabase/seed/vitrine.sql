@@ -1,45 +1,15 @@
 -- =====================================================================
--- Dados de exemplo da marca DEMO (barbearia fictícia "Navalha & Co.").
+-- Dados de VITRINE da marca demo ("Navalha & Co."): configurações,
+-- serviços, barbeiros, expediente e planos.
 --
--- ATENÇÃO: só para desenvolvimento local (`npm run db:reset`).
--- NUNCA rode este arquivo no banco de uma barbearia de verdade: ele cria
--- contas com senha conhecida. Em produção, o primeiro admin e a conta do
--- revisor das lojas são criados pelo script `npm run admin:criar`
--- (veja docs/NOVA-BARBEARIA.md).
+-- NÃO cria nenhuma conta nem senha. Por isso é seguro rodar no projeto
+-- Supabase da DEMO do portfólio (cole no SQL Editor do painel).
+-- Nunca rode no banco de uma barbearia de verdade: os dados dela são
+-- cadastrados pelo admin no próprio site.
 --
--- Contas de teste (senha de todas: Demo@12345)
---   admin@demo.barbearia.app     -> dono (admin)
---   barbeiro@demo.barbearia.app  -> barbeiro (Rafael)
---   cliente@demo.barbearia.app   -> cliente (conta para o revisor da Apple/Google)
+-- As contas de teste (com senha conhecida) ficam em contas-locais.sql,
+-- que só roda no Supabase LOCAL.
 -- =====================================================================
-
--- ---------- Usuários ----------
-insert into auth.users (
-  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-  confirmation_token, recovery_token, email_change, email_change_token_new
-)
-select
-  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
-  extensions.crypt('Demo@12345', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}'::jsonb,
-  jsonb_build_object('full_name', u.nome, 'phone', u.telefone, 'accepted_terms', 'true'),
-  now(), now(), '', '', '', ''
-from (values
-  ('10000000-0000-0000-0000-000000000001'::uuid, 'admin@demo.barbearia.app', 'Samuel Dono', '11999990001'),
-  ('10000000-0000-0000-0000-000000000002'::uuid, 'barbeiro@demo.barbearia.app', 'Rafael Barbeiro', '11999990002'),
-  ('10000000-0000-0000-0000-000000000003'::uuid, 'cliente@demo.barbearia.app', 'Cliente Demonstração', '11999990003')
-) as u (id, email, nome, telefone);
-
-insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-select gen_random_uuid(), u.id, u.id::text,
-  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
-  'email', now(), now(), now()
-from auth.users u
-where u.email like '%@demo.barbearia.app';
-
--- O gatilho já criou perfil e papel "cliente"; aqui promovemos o dono.
-update public.user_roles set role = 'admin' where user_id = '10000000-0000-0000-0000-000000000001';
 
 -- ---------- Configurações da barbearia ----------
 update public.shop_settings set
@@ -69,13 +39,11 @@ insert into public.services (id, name, description, duration_min, price_cents, s
   ('20000000-0000-0000-0000-000000000004', 'Pezinho', 'Só o acabamento da nuca e laterais.', 15, 2000, 4),
   ('20000000-0000-0000-0000-000000000005', 'Hidratação', 'Hidratação dos fios com massagem.', 20, 2500, 5);
 
--- ---------- Barbeiros ----------
+-- ---------- Barbeiros (sem conta vinculada) ----------
 insert into public.barbers (id, user_id, display_name, bio, sort_order) values
-  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002', 'Rafael', 'Especialista em degradê e barba.', 1),
+  ('30000000-0000-0000-0000-000000000001', null, 'Rafael', 'Especialista em degradê e barba.', 1),
   ('30000000-0000-0000-0000-000000000002', null, 'Diego', 'Cortes clássicos e tesoura.', 2),
   ('30000000-0000-0000-0000-000000000003', null, 'Caio', 'Cortes modernos e freestyle.', 3);
-
-update public.user_roles set role = 'barbeiro' where user_id = '10000000-0000-0000-0000-000000000002';
 
 -- Rafael e Diego fazem tudo; Caio não faz barba nem hidratação.
 insert into public.barber_services (barber_id, service_id)
@@ -100,11 +68,11 @@ where not (b.id = '30000000-0000-0000-0000-000000000003' and d = 6);
 -- ---------- Planos de assinatura ----------
 insert into public.plans (id, name, description, price_cents, billing_interval, services_per_cycle, cancellation_rules, sort_order) values
   ('40000000-0000-0000-0000-000000000001', 'Clube Corte', '2 cortes por mês.', 7990, 'mensal', 2,
-   'Sem fidelidade. Cancele quando quiser pelo app; o plano vale até o fim do período já pago e não há reembolso proporcional.', 1),
+   'Sem fidelidade. Cancele quando quiser pelo site; o plano vale até o fim do período já pago e não há reembolso proporcional.', 1),
   ('40000000-0000-0000-0000-000000000002', 'Clube Completo', '4 serviços por mês entre corte e barba.', 13990, 'mensal', 4,
-   'Sem fidelidade. Cancele quando quiser pelo app; o plano vale até o fim do período já pago e não há reembolso proporcional.', 2),
+   'Sem fidelidade. Cancele quando quiser pelo site; o plano vale até o fim do período já pago e não há reembolso proporcional.', 2),
   ('40000000-0000-0000-0000-000000000003', 'Ilimitado', 'Corte e barba sem limite no mês.', 19990, 'mensal', null,
-   'Sem fidelidade. Cancele quando quiser pelo app; o plano vale até o fim do período já pago e não há reembolso proporcional.', 3);
+   'Sem fidelidade. Cancele quando quiser pelo site; o plano vale até o fim do período já pago e não há reembolso proporcional.', 3);
 
 insert into public.plan_services (plan_id, service_id) values
   ('40000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001'),

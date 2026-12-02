@@ -43,6 +43,22 @@ export async function entrar(email: string, senha: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Entra com uma conta temporária de visitante (login anônimo do Supabase),
+ * para testar o site sem cadastro. Cada visitante ganha a própria conta:
+ * ninguém vê o agendamento do outro. Contas com mais de 7 dias são apagadas
+ * pelo banco (limpar_visitantes_antigos). Só funciona se o login anônimo
+ * estiver ligado no painel do Supabase — numa barbearia de verdade, fica desligado.
+ */
+export async function entrarComoVisitante(): Promise<void> {
+  const { error } = await supabase.auth.signInAnonymously({
+    options: {
+      data: { full_name: 'Visitante', accepted_terms: 'true', marketing_opt_in: 'false' },
+    },
+  });
+  if (error) throw error;
+}
+
 export async function sair(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

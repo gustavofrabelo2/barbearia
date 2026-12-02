@@ -26,6 +26,7 @@ export const t = {
     botaoEntrar: 'Entrar',
     botaoMinhaConta: 'Minha conta',
     tituloDestaques: 'Como funciona',
+    tituloServicos: 'Serviços e preços',
     tituloContato: 'Onde estamos',
     whatsapp: 'Falar no WhatsApp',
     instagram: 'Instagram',
@@ -60,7 +61,11 @@ export const t = {
     erroEmailObrigatorio: 'Informe o e-mail.',
     erroEmailInvalido: 'E-mail inválido.',
     erroSenhaObrigatoria: 'Informe a senha.',
-    erroSenhaCurta: 'A senha precisa ter pelo menos 6 caracteres.',
+    erroSenhaCurta: 'A senha precisa ter pelo menos 8 caracteres.',
+    botaoTestarVisitante: 'Testar como visitante',
+    avisoVisitante:
+      'Cria uma conta temporária de demonstração, apagada em até 7 dias. Ao entrar, você aceita os termos de uso.',
+    erroVisitante: 'Não foi possível entrar como visitante agora. Tente criar uma conta.',
     erroConfirmarSenha: 'Confirme a senha.',
     erroSenhasDiferentes: 'As senhas não são iguais.',
     erroNomeObrigatorio: 'Informe seu nome completo.',
@@ -128,6 +133,9 @@ export const t = {
     cancelarAgendamentoVoltar: 'Voltar',
 
     perfilSemTelefone: 'Telefone não informado',
+    perfilVisitanteTitulo: 'Você está numa conta de visitante',
+    perfilVisitanteTexto:
+      'É uma conta temporária de demonstração: ela e seus agendamentos são apagados em até 7 dias. Para guardar seus dados, crie uma conta.',
     perfilErro: 'Não foi possível carregar seu perfil.',
     botaoSair: 'Sair',
   },

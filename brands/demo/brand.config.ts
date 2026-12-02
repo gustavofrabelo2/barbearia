@@ -57,5 +57,7 @@ export const brand: BrandConfig = {
     loginGoogle: false,
     loginApple: false,
     fotoPerfil: false,
+    // Demo do portfólio: deixa visitantes testarem sem criar conta.
+    modoVisitante: true,
   },
 };

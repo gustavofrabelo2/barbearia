@@ -234,7 +234,15 @@ reset role;
 select set_config('request.jwt.claim.sub', '', true);
 set local role anon;
 
-select tests.falha($$select 1 from public.services$$, 'permission denied', 'visitante sem login nao le servicos');
+-- Serviços ativos são públicos (vitrine); o resto continua fechado.
+select tests.ok(
+  (select count(*) from public.services) = 1,
+  'visitante sem login le os servicos ativos'
+);
+select tests.falha(
+  $$insert into public.services (name, duration_min, price_cents) values ('X', 10, 100)$$,
+  'permission denied', 'visitante sem login nao cria servico'
+);
 select tests.falha($$select 1 from public.profiles$$, 'permission denied', 'visitante sem login nao le perfis');
 select tests.falha(
   $$select * from public.get_available_slots(array['a0000000-0000-0000-0000-000000000001']::uuid[], current_date)$$,

@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
 
+import { BotaoVisitante } from '@/components/BotaoVisitante';
 import { Button } from '@/components/ui/Button';
 import { classesDoBotao } from '@/components/ui/estilos';
 import { Input } from '@/components/ui/Input';
@@ -62,6 +63,8 @@ export default function Entrar() {
           {t.auth.botaoEntrar}
         </Button>
       </form>
+
+      <BotaoVisitante />
 
       {/* Repassa o "para onde voltar" caso a pessoa resolva criar conta. */}
       <Link to="/cadastro" state={local.state} className={classesDoBotao('fantasma')}>

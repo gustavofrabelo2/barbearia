@@ -54,6 +54,7 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | W1 | Fundação: Vite, Tailwind, tema da marca em CSS, cliente Supabase, lógica migrada, componentes base, testes | feito |
 | W2 | Página pública da barbearia + Entrar + Criar conta + rotas protegidas | feito |
 | W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | feito (falta testar com banco real) |
+| W3b | Serviços e preços na página pública + botão "Testar como visitante" (login anônimo) | feito |
 | W4 | Esqueci a senha / redefinir senha (link por e-mail volta para o site) | a fazer |
 | W5 | LGPD no perfil: editar dados, exportar dados (`export_my_data`), excluir conta (Edge Function) | a fazer |
 | W6 | Área do barbeiro: agenda do dia, concluir/falta, bloqueios de horário | a fazer |
@@ -71,10 +72,13 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 - **Tamanho do JavaScript** (~220 KB compactado): aceitável, mas dá para dividir por página (carregar a área do cliente só depois do login).
 - **Cache por usuário**: ao sair, os dados em memória são apagados (`src/main.tsx`) para a próxima pessoa no mesmo navegador não ver nada de quem saiu.
 
-## Decisões pendentes (suas)
+## Decisões
 
-1. **Vitrine pública de serviços e preços**: hoje o RLS só deixa quem está logado ler `services`.
-   Mostrar preços para visitantes exige uma migration liberando leitura anônima de serviços ativos
-   (e teste pgTAP). É seguro (preço é público), mas é mudança de regra — só com seu ok.
-2. **Demo do portfólio**: deixar uma conta demo com login preenchido ou só o cadastro livre?
-3. **Quando aposentar o app**: ao fim da W3 o site já faz tudo que o app fazia. Dá para juntar a branch `site` no `main`.
+1. **Preços públicos** (dez/2026, aprovado): serviços ativos legíveis sem login (migration `20261202000100`).
+2. **Demo do portfólio** (dez/2026): botão "Testar como visitante" com login anônimo — cada visitante
+   tem a própria conta temporária (apagada em 7 dias). Escolhido no lugar de uma conta com senha
+   compartilhada, porque qualquer visitante poderia trocar essa senha e travar a demo.
+3. **Hospedagem da demo**: Vercel Hobby (grátis, não comercial). Para clientes pagantes: Vercel Pro ou Cloudflare Pages.
+4. **Pendente**: juntar a branch `site` no `main` (aposentar o app).
+
+Como publicar: veja `docs/PASSO-A-PASSO.md`.

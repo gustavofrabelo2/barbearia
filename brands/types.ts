@@ -22,6 +22,12 @@ export interface BrandFeatures {
   loginApple: boolean;
   /** Foto de perfil. */
   fotoPerfil: boolean;
+  /**
+   * Botão "Testar como visitante" (conta temporária, login anônimo do Supabase).
+   * Só para a demo do portfólio. Numa barbearia de verdade: false, e o login
+   * anônimo DESLIGADO no painel do Supabase (é isso que protege de verdade).
+   */
+  modoVisitante: boolean;
 }
 
 export interface OnboardingSlide {

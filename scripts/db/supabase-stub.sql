@@ -30,7 +30,9 @@ create table auth.users (
   confirmation_token text default '',
   recovery_token text default '',
   email_change text default '',
-  email_change_token_new text default ''
+  email_change_token_new text default '',
+  -- Igual ao Supabase: true para contas criadas pelo login anônimo (visitante).
+  is_anonymous boolean not null default false
 );
 
 create table auth.identities (

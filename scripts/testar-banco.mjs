@@ -6,7 +6,7 @@
  * O que faz:
  *  1. Liga um Postgres temporário (some ao final)
  *  2. Banco "testes": aplica o stub do Supabase + todas as migrations e roda supabase/tests/*.sql
- *  3. Banco "seed": aplica stub + migrations + supabase/seed.sql, provando que o seed funciona
+ *  3. Banco "seed": aplica stub + migrations + supabase/seed/*.sql, provando que o seed funciona
  *
  * Limite: não testa o Auth real nem Edge Functions. Para isso use o Supabase local
  * (Docker) ou um projeto na nuvem.
@@ -108,7 +108,10 @@ try {
   // ---------- 2. Seed ----------
   const bancoSeed = await prepararBanco('seed');
   try {
-    await bancoSeed.query(readFileSync(join(RAIZ, 'supabase', 'seed.sql'), 'utf8'));
+    // Mesma ordem do supabase/config.toml: vitrine primeiro, contas depois.
+    for (const arquivo of ['vitrine.sql', 'contas-locais.sql']) {
+      await bancoSeed.query(readFileSync(join(RAIZ, 'supabase', 'seed', arquivo), 'utf8'));
+    }
     const { rows } = await bancoSeed.query(`
       select
         (select count(*) from public.services) as servicos,
@@ -117,10 +120,10 @@ try {
         (select count(*) from public.profiles) as usuarios,
         (select count(*) from public.user_roles where role = 'admin') as admins
     `);
-    console.log(`\nPASSOU  seed.sql ${JSON.stringify(rows[0])}`);
+    console.log(`\nPASSOU  seed ${JSON.stringify(rows[0])}`);
   } catch (erro) {
     falhas += 1;
-    console.log(`\nFALHOU  seed.sql\n          ERRO: ${erro.message}`);
+    console.log(`\nFALHOU  seed\n          ERRO: ${erro.message}`);
   }
   await bancoSeed.end();
 } catch (erro) {

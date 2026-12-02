@@ -14,7 +14,8 @@ export const cadastroSchema = z
     nomeCompleto: z.string().trim().min(2, t.auth.erroNomeObrigatorio),
     telefone: z.string().refine((valor) => apenasNumeros(valor).length === 11, t.auth.erroTelefoneInvalido),
     email: z.string().trim().min(1, t.auth.erroEmailObrigatorio).email(t.auth.erroEmailInvalido),
-    senha: z.string().min(6, t.auth.erroSenhaCurta),
+    // Igual ao mínimo configurado no Supabase (Auth > Providers > Email).
+    senha: z.string().min(8, t.auth.erroSenhaCurta),
     confirmarSenha: z.string().min(1, t.auth.erroConfirmarSenha),
     aceitouTermos: z.boolean().refine((valor) => valor === true, t.auth.erroTermosObrigatorios),
     aceitaMarketing: z.boolean(),

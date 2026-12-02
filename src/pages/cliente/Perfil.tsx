@@ -49,6 +49,13 @@ export default function Perfil() {
         </div>
       ) : null}
 
+      {sessao?.user.is_anonymous ? (
+        <div role="note" className="flex flex-col gap-1 rounded-lg border border-warning bg-surface p-4">
+          <p className="font-medium">{t.cliente.perfilVisitanteTitulo}</p>
+          <p className="text-sm text-muted">{t.cliente.perfilVisitanteTexto}</p>
+        </div>
+      ) : null}
+
       <div className="mx-auto w-full max-w-sm">
         <Button variante="secundario" onClick={() => mutacaoSair.mutate()} carregando={mutacaoSair.isPending}>
           <LogOut className="size-5" aria-hidden />
