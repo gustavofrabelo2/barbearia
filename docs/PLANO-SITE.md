@@ -1,0 +1,73 @@
+# Plano: de app nativo para site
+
+Decisão (dez/2026): trocar o app nativo (Expo/React Native) por um **site** responsivo.
+Mesma ideia e mesmos requisitos, com menos custo e menos complexidade.
+Objetivos: publicar no domínio próprio como peça de portfólio e, depois, revender
+para barbearias trocando só a identidade visual.
+
+A versão app ficou guardada na tag `app-nativo-v1` (e no `main` até o site substituí-lo).
+O trabalho do site acontece na branch `site`.
+
+## O que muda e o que fica
+
+| Parte | Destino |
+|---|---|
+| `supabase/` (tabelas, RLS, funções de agendamento, testes pgTAP) | **Fica igual.** É o coração do sistema. |
+| `src/lib/` (formato, horários, agendamentos) | Fica igual (só `supabase.ts` muda: sessão no navegador). |
+| `src/features/*` (api, erros, validação, sessão) | Fica igual. |
+| `src/strings/pt-BR.ts` | Fica, com textos novos do site. |
+| `brands/<slug>/` | Fica, sem os campos de loja (bundle ID, scheme, EAS, splash). Fontes viram pacotes `@fontsource`. |
+| `src/components/ui/` | **Reescrito** em HTML + Tailwind (mesmos nomes e props parecidas). |
+| `src/app/` (telas do Expo Router) | **Reescrito** como páginas do React Router em `src/pages/`. |
+| `app.config.ts`, `eas.json`, haptics, push nativo | Removidos. |
+
+## Stack do site
+
+- **Vite + React + TypeScript estrito** — site estático (só HTML/JS/CSS), hospedagem grátis ou quase.
+- **React Router** — páginas e rotas protegidas.
+- **Tailwind CSS** — as cores da marca viram variáveis CSS (`--color-primary` etc.) geradas do `theme.ts`. Trocar de marca = trocar a pasta da marca.
+- **TanStack Query, Zustand, react-hook-form + zod, supabase-js** — os mesmos do app.
+- **Vitest** no lugar do Jest (mesma sintaxe `describe/it/expect`).
+- **lucide-react** para ícones.
+- **Marca ativa** escolhida no build por `BRAND=<slug>` (atalho `@marca` no Vite). Acaba o arquivo gerado `active.generated.ts`.
+
+## Perdas e compensações (sem esconder risco)
+
+- **Push nativo**: o site não tem. Compensação: lembrete por **e-mail** (Edge Function + pg_cron, que já existe no banco). WhatsApp fica para depois (custa por mensagem).
+- **Ícone na tela do celular**: dá para "instalar" o site como PWA mais tarde (fase opcional).
+- **SEO**: páginas internas não precisam de SEO; a página pública da barbearia sim. Começa como SPA; se o Google importar, gera-se HTML estático só dela.
+
+## Hospedagem (recomendação)
+
+- **Cloudflare Pages** (grátis, permite uso comercial, domínio próprio, HTTPS automático).
+  Vercel Hobby é grátis mas proíbe uso comercial — serve para o portfólio, não para revender.
+- Um projeto Supabase por barbearia (como já era o plano do app).
+- Cada cliente: subdomínio seu (`navalha.seudominio.com.br`) ou domínio dele.
+
+## Fases
+
+Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
+
+| # | Fase | Status |
+|---|---|---|
+| W0 | Plano + CLAUDE.md atualizado | feito |
+| W1 | Fundação: Vite, Tailwind, tema da marca em CSS, cliente Supabase, lógica migrada, componentes base, testes | em andamento |
+| W2 | Página pública da barbearia + Entrar + Criar conta + rotas protegidas | a fazer |
+| W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | a fazer |
+| W4 | Esqueci a senha / redefinir senha (link por e-mail volta para o site) | a fazer |
+| W5 | LGPD no perfil: editar dados, exportar dados (`export_my_data`), excluir conta (Edge Function) | a fazer |
+| W6 | Área do barbeiro: agenda do dia, concluir/falta, bloqueios de horário | a fazer |
+| W7 | Área do admin: painel, serviços, barbeiros, expediente, folgas, papéis | a fazer |
+| W8 | Lembretes por e-mail no lugar do push (Edge Function `send-reminders` + Resend) | a fazer |
+| W9 | Assinaturas com Asaas (checkout do Asaas + webhook), atrás da flag `assinaturas` | a fazer |
+| W10 | Publicação: Supabase na nuvem, Cloudflare Pages, domínio, URLs de redirecionamento do Auth | a fazer |
+| W11 | Kit de revenda: `brand:new` para site, `docs/NOVA-BARBEARIA.md`, conta demo para o portfólio | a fazer |
+| W12 | Opcional: PWA (instalar na tela inicial), SEO da página pública | a fazer |
+
+## Decisões pendentes (suas)
+
+1. **Vitrine pública de serviços e preços**: hoje o RLS só deixa quem está logado ler `services`.
+   Mostrar preços para visitantes exige uma migration liberando leitura anônima de serviços ativos
+   (e teste pgTAP). É seguro (preço é público), mas é mudança de regra — só com seu ok.
+2. **Demo do portfólio**: deixar uma conta demo com login preenchido ou só o cadastro livre?
+3. **Quando aposentar o app**: ao fim da W3 o site já faz tudo que o app fazia. Dá para juntar a branch `site` no `main`.
