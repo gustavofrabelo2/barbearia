@@ -236,7 +236,8 @@ set local role anon;
 
 -- Serviços ativos são públicos (vitrine); o resto continua fechado.
 select tests.ok(
-  (select count(*) from public.services) = 1,
+  -- 2 = "Corte" (início do arquivo) + "Barba" (criado pelo admin mais acima).
+  (select count(*) from public.services) = 2,
   'visitante sem login le os servicos ativos'
 );
 select tests.falha(
