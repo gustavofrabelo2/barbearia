@@ -29,12 +29,18 @@ Em **Project Settings → API Keys** (ou **Data API**):
 Não copie a **secret / service_role**. O site nunca usa essa chave.
 
 ### 1.3 Criar as tabelas e regras no banco [você, no terminal do projeto]
+Use uma janela própria do **PowerShell** (tecla Windows → "PowerShell"), não o `!` do Claude Code:
+o login precisa de um terminal onde você consiga apertar Enter. No Windows, escreva `npx.cmd`
+em vez de `npx` (o PowerShell bloqueia o `npx` comum por segurança; o `.cmd` é o mesmo programa).
 ```bash
-npx supabase login                         # abre o navegador para autorizar
-npx supabase link --project-ref abcdefgh   # pede a senha do banco do passo 1.1
-npx supabase db push                       # aplica todas as migrations
+cd "C:\caminho\da\pasta\do\projeto"
+npx.cmd supabase login                         # abre o navegador para autorizar
+npx.cmd supabase link --project-ref abcdefgh   # pede a senha do banco do passo 1.1
+npx.cmd supabase db push --remote              # aplica todas as migrations NA NUVEM
 ```
-- O `db push` mostra a lista de migrations e pede confirmação: confirme.
+- Sem o `--remote`, a versão nova do Supabase tenta o banco do seu computador e dá erro de conexão.
+- O `db push` mostra a lista de migrations e pergunta `[Y/n]`: digite `y` e Enter.
+- Para conferir depois: `npx.cmd supabase migration list --remote` (a coluna "remote" deve estar preenchida).
 - **NUNCA use `--include-seed`.** Isso rodaria `contas-locais.sql`, que cria um admin com
   senha escrita no código: qualquer pessoa entraria como dono.
 

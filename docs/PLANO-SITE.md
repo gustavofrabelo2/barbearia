@@ -53,7 +53,7 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | W0 | Plano + CLAUDE.md atualizado | feito |
 | W1 | Fundação: Vite, Tailwind, tema da marca em CSS, cliente Supabase, lógica migrada, componentes base, testes | feito |
 | W2 | Página pública da barbearia + Entrar + Criar conta + rotas protegidas | feito |
-| W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | feito (falta testar com banco real) |
+| W3 | Área do cliente: escolher serviços, agendar, meus agendamentos (cancelar), perfil | feito (testado no Supabase da nuvem em 03/12/2026) |
 | W3b | Serviços e preços na página pública + botão "Testar como visitante" (login anônimo) | feito |
 | W4 | Esqueci a senha / redefinir senha (link por e-mail volta para o site) | a fazer |
 | W5 | LGPD no perfil: editar dados, exportar dados (`export_my_data`), excluir conta (Edge Function) | a fazer |
@@ -67,8 +67,11 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 
 ## Pendências técnicas conhecidas
 
-- **Área do cliente nunca rodou contra um banco de verdade.** Sem Docker não dá para subir o Supabase local;
-  o caminho é criar um projeto Supabase de teste (grátis) na fase W10 ou antes, e então testar agendar/cancelar ponta a ponta.
+- **Banco da demo no ar** (03/12/2026): projeto Supabase "Barbearia" (São Paulo) com as 7 migrations,
+  `vitrine.sql` e o login configurado (visitante ligado, senha mínima 8, endereços locais).
+  Testado de ponta a ponta no site local: preços, visitante, agendar, cancelar, perfil, sair.
+  Falta: incluir o endereço da Vercel no Site URL / Redirect URLs depois do deploy.
+- **Testes pgTAP ainda não rodaram** (Windows bloqueia o Postgres embutido). Vão rodar no GitHub Actions.
 - **Tamanho do JavaScript** (~220 KB compactado): aceitável, mas dá para dividir por página (carregar a área do cliente só depois do login).
 - **Cache por usuário**: ao sair, os dados em memória são apagados (`src/main.tsx`) para a próxima pessoa no mesmo navegador não ver nada de quem saiu.
 

@@ -81,6 +81,9 @@ export default function Agendamentos() {
   const queryClient = useQueryClient();
   const estado = useLocation().state as EstadoAposAgendar | null;
   const [paraCancelar, setParaCancelar] = useState<AgendamentoCompleto | null>(null);
+  // A faixa "Agendamento confirmado!" some depois de qualquer cancelamento,
+  // para não ficar dizendo "confirmado" ao lado de um item cancelado.
+  const [mostrarAvisoCriado, setMostrarAvisoCriado] = useState(estado?.criado === true);
 
   const consulta = useQuery({ queryKey: ['agendamentos'], queryFn: listarMeusAgendamentos });
   const consultaConfig = useQuery({ queryKey: ['configuracoes'], queryFn: buscarConfiguracoes });
@@ -90,6 +93,7 @@ export default function Agendamentos() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['agendamentos'] });
       setParaCancelar(null);
+      setMostrarAvisoCriado(false);
     },
   });
 
@@ -105,7 +109,7 @@ export default function Agendamentos() {
     <div className="flex flex-col gap-6">
       <h1 className="titulo text-4xl">{t.cliente.abaAgendamentos}</h1>
 
-      {estado?.criado ? (
+      {mostrarAvisoCriado ? (
         <p role="status" className="flex items-center gap-2 rounded-md bg-success px-4 py-3 font-medium text-on-status">
           <CircleCheck className="size-5 shrink-0" aria-hidden />
           {t.cliente.agendamentoCriado}
