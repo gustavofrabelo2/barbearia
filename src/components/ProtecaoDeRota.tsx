@@ -1,7 +1,10 @@
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 
+import { EmptyState } from '@/components/ui/EmptyState';
+import { classesDoBotao } from '@/components/ui/estilos';
+import { useMeuPapel } from '@/features/admin/papel';
 import { useSessao, useSessaoCarregando } from '@/features/auth/sessao';
 import { t } from '@/strings/pt-BR';
 
@@ -31,6 +34,27 @@ export function SoLogado({ children }: { children: ReactNode }) {
   if (!sessao) {
     const de = `${local.pathname}${local.search}`;
     return <Navigate to="/entrar" replace state={{ de } satisfies EstadoDeRetorno} />;
+  }
+  return children;
+}
+
+/**
+ * Só deixa passar admin (usar dentro de <SoLogado>). Quem não é admin vê um
+ * aviso. Conforto, não segurança: o banco recusa qualquer escrita de não-admin.
+ */
+export function SoAdmin({ children }: { children: ReactNode }) {
+  const papel = useMeuPapel();
+  if (papel.isPending) return <CarregandoPagina />;
+  if (papel.data !== 'admin') {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16">
+        <EmptyState icone={ShieldAlert} titulo={t.admin.semPermissaoTitulo} texto={t.admin.semPermissaoTexto}>
+          <Link to="/app" className={classesDoBotao('secundario', false)}>
+            {t.admin.voltarAoSite}
+          </Link>
+        </EmptyState>
+      </div>
+    );
   }
   return children;
 }

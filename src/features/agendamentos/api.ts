@@ -32,11 +32,19 @@ export async function cancelarAgendamento(id: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Agendamentos do cliente logado (RLS já filtra por client_id). */
+/**
+ * Agendamentos do próprio usuário logado. O filtro por client_id é necessário:
+ * para o admin (e o barbeiro) o RLS libera mais linhas que as dele.
+ */
 export async function listarMeusAgendamentos(): Promise<AgendamentoCompleto[]> {
+  const { data: usuario } = await supabase.auth.getSession();
+  const meuId = usuario.session?.user.id;
+  if (!meuId) return [];
+
   const { data: agendamentos, error: erroAgendamentos } = await supabase
     .from('appointments')
     .select('id, starts_at, ends_at, status, total_price_cents, total_duration_min, barber_id')
+    .eq('client_id', meuId)
     .order('starts_at', { ascending: false });
   if (erroAgendamentos) throw erroAgendamentos;
   if (agendamentos.length === 0) return [];

@@ -1,10 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
+import { classesDoBotao } from '@/components/ui/estilos';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useMeuPapel } from '@/features/admin/papel';
 import { sair } from '@/features/auth/api';
 import { useSessao } from '@/features/auth/sessao';
 import { buscarMeuPerfil } from '@/features/perfil/api';
@@ -22,6 +25,7 @@ export default function Perfil() {
   });
   // Ao sair, a rota protegida manda para /entrar e o cache é limpo (src/main.tsx).
   const mutacaoSair = useMutation({ mutationFn: sair });
+  const papel = useMeuPapel();
 
   return (
     <div className="flex flex-col gap-8">
@@ -56,7 +60,13 @@ export default function Perfil() {
         </div>
       ) : null}
 
-      <div className="mx-auto w-full max-w-sm">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+        {papel.data === 'admin' ? (
+          <Link to="/admin" className={classesDoBotao('primario')}>
+            <ShieldCheck className="size-5" aria-hidden />
+            {t.cliente.botaoAreaAdmin}
+          </Link>
+        ) : null}
         <Button variante="secundario" onClick={() => mutacaoSair.mutate()} carregando={mutacaoSair.isPending}>
           <LogOut className="size-5" aria-hidden />
           {t.cliente.botaoSair}

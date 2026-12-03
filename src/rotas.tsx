@@ -1,8 +1,14 @@
 import { createBrowserRouter } from 'react-router';
 
+import { LayoutAdmin } from '@/components/LayoutAdmin';
 import { LayoutCliente } from '@/components/LayoutCliente';
 import { LayoutPublico } from '@/components/LayoutPublico';
-import { SoLogado, SoVisitante } from '@/components/ProtecaoDeRota';
+import { SoAdmin, SoLogado, SoVisitante } from '@/components/ProtecaoDeRota';
+import Ajustes from '@/pages/admin/Ajustes';
+import Barbeiros from '@/pages/admin/Barbeiros';
+import Equipe from '@/pages/admin/Equipe';
+import Painel from '@/pages/admin/Painel';
+import ServicosAdmin from '@/pages/admin/Servicos';
 import Cadastro from '@/pages/auth/Cadastro';
 import Entrar from '@/pages/auth/Entrar';
 import Agendamentos from '@/pages/cliente/Agendamentos';
@@ -17,6 +23,7 @@ import PaginaInicial from '@/pages/publico/PaginaInicial';
  *   /                 página pública da barbearia
  *   /entrar, /cadastro  só para quem NÃO está logado
  *   /app/...          área do cliente, só para quem está logado
+ *   /admin/...        área do admin (logado + papel admin; o RLS protege os dados)
  */
 export const roteador = createBrowserRouter([
   {
@@ -36,6 +43,23 @@ export const roteador = createBrowserRouter([
       { path: 'agendar', element: <Agendar /> },
       { path: 'agendamentos', element: <Agendamentos /> },
       { path: 'perfil', element: <Perfil /> },
+    ],
+  },
+  {
+    path: 'admin',
+    element: (
+      <SoLogado>
+        <SoAdmin>
+          <LayoutAdmin />
+        </SoAdmin>
+      </SoLogado>
+    ),
+    children: [
+      { index: true, element: <Painel /> },
+      { path: 'servicos', element: <ServicosAdmin /> },
+      { path: 'barbeiros', element: <Barbeiros /> },
+      { path: 'equipe', element: <Equipe /> },
+      { path: 'ajustes', element: <Ajustes /> },
     ],
   },
 ]);

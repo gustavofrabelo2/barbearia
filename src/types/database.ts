@@ -647,8 +647,9 @@ export type Database = {
     Functions: {
       admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_enfileirar_marketing: { Args: { p_title: string; p_body: string }; Returns: number };
-      admin_link_barber: { Args: { p_barber_id: string; p_user_id: string }; Returns: undefined };
+      admin_link_barber: { Args: { p_barber_id: string; p_user_id: string | null }; Returns: undefined };
       admin_set_role: { Args: { p_user_id: string; p_role: Database["public"]["Enums"]["app_role"] }; Returns: undefined };
+      admin_salvar_barbeiro: { Args: { p_id: string | null; p_nome: string; p_bio: string; p_ativo: boolean; p_servicos: string[]; p_expediente: Json }; Returns: string };
       cancel_appointment: { Args: { p_id: string; p_reason?: string }; Returns: undefined };
       create_appointment: { Args: { p_service_ids: string[]; p_starts_at: string; p_barber_id?: string; p_client_id?: string; p_guest_name?: string; p_notes?: string }; Returns: string };
       current_barber_id: { Args: Record<PropertyKey, never>; Returns: string };
