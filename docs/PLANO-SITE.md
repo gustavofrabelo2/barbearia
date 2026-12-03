@@ -58,7 +58,7 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | W4 | Esqueci a senha / redefinir senha (link por e-mail volta para o site) | a fazer |
 | W5 | LGPD no perfil: editar dados, exportar dados (`export_my_data`), excluir conta (Edge Function) | a fazer |
 | W6 | Área do barbeiro: agenda do dia, concluir/falta, bloqueios de horário | a fazer |
-| W7 | Área do admin: painel, serviços, barbeiros, expediente, folgas, papéis | a fazer |
+| W7 | Área do admin: painel, serviços, barbeiros, expediente, folgas, papéis | feito (testado no site publicado em 03/12/2026) |
 | W8 | Lembretes por e-mail no lugar do push (Edge Function `send-reminders` + Resend) | a fazer |
 | W9 | Assinaturas com Asaas (checkout do Asaas + webhook), atrás da flag `assinaturas` | a fazer |
 | W10 | Publicação: Supabase na nuvem, Cloudflare Pages, domínio, URLs de redirecionamento do Auth | a fazer |
