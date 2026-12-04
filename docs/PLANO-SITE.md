@@ -82,6 +82,24 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
    tem a própria conta temporária (apagada em 7 dias). Escolhido no lugar de uma conta com senha
    compartilhada, porque qualquer visitante poderia trocar essa senha e travar a demo.
 3. **Hospedagem da demo**: Vercel Hobby (grátis, não comercial). Para clientes pagantes: Vercel Pro ou Cloudflare Pages.
-4. **Pendente**: juntar a branch `site` no `main` (aposentar o app).
+4. **Feito**: branch `site` juntada no `main` (dez/2026).
+5. **Esta versão é só demo de portfólio** (dez/2026). Banco único para várias barbearias x um banco por
+   barbearia fica para quando houver cliente (depende de vender o uso ou o site completo).
+6. **Asaas opcional** por barbearia (há quem prefira pagamento presencial). CPF só se o Asaas for ligado.
+7. **Sem filiais** por enquanto. **Sem "Esqueci a senha"** na demo (troca de senha pelo painel do Supabase).
+8. **Admin aberto para recrutadores**: botão "Testar como administrador" (admin de demonstração, migration
+   `20261204000100`). Só funciona com `demo_mode` ligado; não mexe em acessos nem vê dados de pessoas reais;
+   os dados da vitrine voltam ao original todo dia às 4h.
+
+## Próximas fases (decididas em 04/12/2026)
+
+| # | Fase | Status |
+|---|---|---|
+| D1 | Domínio `barbearia.gustavorabelo.dev.br` (Vercel + Registro.br) | aguardando o Gustavo |
+| D2 | Admin com mais liberdade: agendar manualmente (encaixe), subir fotos de serviços e barbeiros | a fazer |
+| D3 | Agendamento melhor: categorias, fotos, escolher o barbeiro, calendário com mês, remarcar | a fazer |
+| D4 | Relatórios no admin: atendimentos, comparecimento x faltas, faturamento por barbeiro, quem mais atendeu | a fazer |
+| D5 | Login com Google (grátis) | a fazer |
+| D6 | Asaas opcional (liga/desliga por barbearia) | depois |
 
 Como publicar: veja `docs/PASSO-A-PASSO.md`.
