@@ -36,11 +36,19 @@ select public.restaurar_demo();
 select tests.ok((select count(*) from public.services where active) = 5, 'restaurar_demo monta os 5 servicos da vitrine');
 
 -- Um agendamento de cliente real e um de visitante (antes de existir admin demo).
-insert into public.appointments (id, client_id, barber_id, starts_at, ends_at, total_duration_min, total_price_cents) values
-  ('d0000000-0000-0000-0000-0000000000a1', (select id from ids where nome = 'cliente'),
-   '30000000-0000-0000-0000-000000000001', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 4500),
-  ('d0000000-0000-0000-0000-0000000000a2', (select id from ids where nome = 'visita'),
-   '30000000-0000-0000-0000-000000000002', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 4500);
+insert into public.appointments (id, client_id, guest_name, created_by, barber_id, starts_at, ends_at, total_duration_min, total_price_cents) values
+  -- cliente real (valor alto para ficar óbvio se vazar no painel do admin demo)
+  ('d0000000-0000-0000-0000-0000000000a1', (select id from ids where nome = 'cliente'), null, null,
+   '30000000-0000-0000-0000-000000000001', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 999900),
+  -- visitante
+  ('d0000000-0000-0000-0000-0000000000a2', (select id from ids where nome = 'visita'), null, null,
+   '30000000-0000-0000-0000-000000000002', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 4500),
+  -- encaixe com nome de pessoa real, feito pelo admin real
+  ('d0000000-0000-0000-0000-0000000000a3', null, 'Fulano de Verdade', (select id from ids where nome = 'admin'),
+   '30000000-0000-0000-0000-000000000001', now() + interval '3 days', now() + interval '3 days 30 minutes', 30, 4500),
+  -- encaixe feito por visitante
+  ('d0000000-0000-0000-0000-0000000000a4', null, 'Teste do recrutador', (select id from ids where nome = 'visita'),
+   '30000000-0000-0000-0000-000000000002', now() + interval '3 days', now() + interval '3 days 30 minutes', 30, 4500);
 
 select pg_temp.entrar_como('cliente');
 select tests.falha($$select public.entrar_como_admin_demo()$$, 'SEM_PERMISSAO',
@@ -96,8 +104,16 @@ select tests.falha($$select public.restaurar_demo()$$, 'permission denied',
 
 -- Agendamentos de clientes reais ficam fora do alcance do admin demo.
 select tests.ok(
-  tests.linhas('select 1 from public.appointments') = 1,
+  tests.linhas('select 1 from public.appointments') = 2,
   'admin demo so ve agendamentos de visitantes (nao de clientes reais)'
+);
+select tests.ok(
+  tests.linhas($$select 1 from public.appointments where guest_name = 'Fulano de Verdade'$$) = 0,
+  'admin demo nao ve encaixe com nome real feito pelo admin real'
+);
+select tests.ok(
+  (public.admin_dashboard() ->> 'faturamento_mes_cents')::bigint < 999900,
+  'painel do admin demo nao soma valores de clientes reais'
 );
 select tests.falha($$select public.cancel_appointment('d0000000-0000-0000-0000-0000000000a1')$$,
   'SEM_PERMISSAO', 'admin demo nao cancela agendamento de cliente real');
