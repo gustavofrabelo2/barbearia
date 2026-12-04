@@ -36,6 +36,10 @@ function Numero({ rotulo, valor, dica }: { rotulo: string; valor: string | null;
 /** Barras verticais de uma série só (faturamento por dia). Passe o mouse ou o dedo para ver o valor. */
 function GraficoPorDia({ dias }: { dias: Relatorio['por_dia'] }) {
   const maior = Math.max(1, ...dias.map((d) => d.faturamento_cents));
+  // Sem nenhum real no período, um gráfico vazio só confunde.
+  if (dias.every((d) => d.faturamento_cents === 0)) {
+    return <p className="text-sm text-muted">{t.admin.relatorioSemFaturamento}</p>;
+  }
   const ultimo = dias.at(-1);
   return (
     <figure className="flex flex-col gap-2">

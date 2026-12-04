@@ -197,6 +197,7 @@ export const t = {
     relatorioColunaFaturamento: 'Faturamento',
     relatorioVezes: 'vezes',
     relatorioVazio: 'Nenhum atendimento neste período.',
+    relatorioSemFaturamento: 'Nenhum atendimento concluído neste período, então ainda não há faturamento para mostrar.',
     relatorioErro: 'Não foi possível carregar o relatório.',
     relatorioDemo: 'No modo demonstração só entram atendimentos de visitantes.',
     abaServicos: 'Serviços',
