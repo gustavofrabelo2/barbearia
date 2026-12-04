@@ -35,6 +35,13 @@ update public.shop_settings set demo_mode = true;
 select public.restaurar_demo();
 select tests.ok((select count(*) from public.services where active) = 5, 'restaurar_demo monta os 5 servicos da vitrine');
 
+-- Um agendamento de cliente real e um de visitante (antes de existir admin demo).
+insert into public.appointments (id, client_id, barber_id, starts_at, ends_at, total_duration_min, total_price_cents) values
+  ('d0000000-0000-0000-0000-0000000000a1', (select id from ids where nome = 'cliente'),
+   '30000000-0000-0000-0000-000000000001', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 4500),
+  ('d0000000-0000-0000-0000-0000000000a2', (select id from ids where nome = 'visita'),
+   '30000000-0000-0000-0000-000000000002', now() + interval '2 days', now() + interval '2 days 30 minutes', 30, 4500);
+
 select pg_temp.entrar_como('cliente');
 select tests.falha($$select public.entrar_como_admin_demo()$$, 'SEM_PERMISSAO',
   'conta real (nao visitante) nao vira admin de demonstracao');
@@ -86,6 +93,29 @@ select tests.falha($$select public.admin_link_barber('30000000-0000-0000-0000-00
   'SEM_PERMISSAO', 'admin demo nao vincula contas a barbeiros');
 select tests.falha($$select public.restaurar_demo()$$, 'permission denied',
   'admin demo nao chama a restauracao');
+
+-- Agendamentos de clientes reais ficam fora do alcance do admin demo.
+select tests.ok(
+  tests.linhas('select 1 from public.appointments') = 1,
+  'admin demo so ve agendamentos de visitantes (nao de clientes reais)'
+);
+select tests.falha($$select public.cancel_appointment('d0000000-0000-0000-0000-0000000000a1')$$,
+  'SEM_PERMISSAO', 'admin demo nao cancela agendamento de cliente real');
+select tests.ok(
+  tests.roda($$select public.cancel_appointment('d0000000-0000-0000-0000-0000000000a2')$$),
+  'admin demo cancela agendamento de visitante'
+);
+
+-- Barbeiros: não liga nem desliga contas.
+select tests.falha(
+  format('update public.barbers set user_id = %L where id = %L',
+    (select id from ids where nome = 'admin'), '30000000-0000-0000-0000-000000000002'),
+  'SEM_PERMISSAO', 'admin demo nao liga conta a barbeiro direto na tabela'
+);
+select tests.ok(
+  tests.afetadas($$update public.barbers set bio = 'Editado na demo' where id = '30000000-0000-0000-0000-000000000002'$$) = 1,
+  'admin demo edita a apresentacao do barbeiro'
+);
 reset role;
 
 -- ---------- Restauração diária ----------

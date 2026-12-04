@@ -226,6 +226,75 @@ begin
 end;
 $$;
 
+-- ---------- Agendamentos: o admin demo só lida com visitantes ----------
+-- true = agendamento sem conta (encaixe) ou de conta de visitante (anônima).
+create or replace function public._cliente_de_demo(p_client_id uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select p_client_id is null
+      or exists (select 1 from auth.users u where u.id = p_client_id and u.is_anonymous);
+$$;
+
+-- Ver: o admin demo enxerga só agendamentos de visitantes/encaixes (nunca de clientes reais).
+drop policy "agendamentos: cliente le os seus, barbeiro a propria agenda, admin tudo" on public.appointments;
+create policy "agendamentos: cliente le os seus, barbeiro a propria agenda, admin tudo"
+  on public.appointments
+  for select to authenticated using (
+    client_id = (select auth.uid())
+    or public.is_admin_real()
+    or (public.is_admin_demo() and public._cliente_de_demo(client_id))
+    or barber_id = public.current_barber_id()
+  );
+
+-- Mexer: as funções de cancelar, remarcar, concluir e encaixar gravam como
+-- "security definer"; este gatilho barra o admin demo em agendamento de cliente real.
+create or replace function public._limitar_admin_demo_agendamentos()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if public.is_admin_real() or not public.is_admin_demo() then
+    return coalesce(new, old);
+  end if;
+  if (tg_op <> 'INSERT' and not public._cliente_de_demo(old.client_id))
+     or (tg_op <> 'DELETE' and not public._cliente_de_demo(new.client_id)) then
+    raise exception 'SEM_PERMISSAO';
+  end if;
+  return coalesce(new, old);
+end;
+$$;
+create trigger limitar_admin_demo
+  before insert or update or delete on public.appointments
+  for each row execute function public._limitar_admin_demo_agendamentos();
+
+-- Barbeiros: o admin demo edita nome, serviços e expediente, mas nunca
+-- liga/desliga contas (user_id) nem apaga barbeiro ligado a uma conta.
+create or replace function public._limitar_admin_demo_barbeiros()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if public.is_admin_real() or not public.is_admin_demo() then
+    return coalesce(new, old);
+  end if;
+  if (tg_op = 'INSERT' and new.user_id is not null)
+     or (tg_op = 'UPDATE' and new.user_id is distinct from old.user_id)
+     or (tg_op = 'DELETE' and old.user_id is not null) then
+    raise exception 'SEM_PERMISSAO';
+  end if;
+  return coalesce(new, old);
+end;
+$$;
+create trigger limitar_admin_demo
+  before insert or update or delete on public.barbers
+  for each row execute function public._limitar_admin_demo_barbeiros();
+
+-- A política de RLS chama esta função com a permissão de quem está logado.
+-- Ela só responde "é conta de visitante?", sem devolver dado nenhum.
+revoke execute on function public._cliente_de_demo(uuid) from public, anon;
+grant execute on function public._cliente_de_demo(uuid) to authenticated, service_role;
+
 -- ---------- Restaurar a vitrine da demo (todo dia) ----------
 -- Devolve serviços, barbeiros, expediente, planos e regras aos valores
 -- originais e apaga folgas. Não faz nada se demo_mode estiver desligado.
