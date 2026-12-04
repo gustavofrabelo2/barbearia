@@ -40,3 +40,12 @@ export const bloqueioSchema = z
   })
   .refine((d) => d.inicio < d.fim, { message: t.admin.erroPeriodo, path: ['fim'] });
 export type BloqueioForm = z.infer<typeof bloqueioSchema>;
+
+export const encaixeSchema = z.object({
+  nome: z.string().trim().min(1, t.admin.erroNomeCliente).max(120),
+  barbeiro: z.string().min(1, t.admin.erroBarbeiro),
+  servicos: z.array(z.string()).min(1, t.admin.erroServicos),
+  inicio: z.string().min(1, t.admin.erroDataHora),
+  observacao: z.string().trim().max(500),
+});
+export type EncaixeForm = z.infer<typeof encaixeSchema>;

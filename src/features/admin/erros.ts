@@ -17,3 +17,17 @@ export function mensagemDeErroAdmin(erro: unknown): string {
   if (mensagem.includes('AGENDAMENTO_FUTURO')) return t.admin.erroAgendamentoFuturo;
   return mensagemDeErroAgendamento(erro);
 }
+
+/** Erros ao enviar foto (Storage do Supabase ou leitura da imagem no navegador). */
+export function mensagemDeErroFoto(erro: unknown): string {
+  const mensagem = erro instanceof Error ? erro.message : '';
+
+  if (mensagem.includes('IMAGEM_INVALIDA') || mensagem.toLowerCase().includes('mime type')) {
+    return t.admin.erroFotoInvalida;
+  }
+  if (mensagem.includes('maximum allowed size')) return t.admin.erroFotoGrande;
+  if (mensagem.includes('row-level security') || mensagem.includes('Unauthorized')) return t.admin.erroFotoSemPermissao;
+  // createImageBitmap recusa arquivos que não são imagem com um erro do próprio navegador.
+  if (erro instanceof DOMException) return t.admin.erroFotoInvalida;
+  return mensagemDeErroAdmin(erro);
+}

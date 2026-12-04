@@ -57,6 +57,7 @@ export interface AgendamentoDaAgenda {
   clienteNome: string;
   clienteTelefone: string | null;
   servicos: string[];
+  observacao: string;
 }
 
 /** Todos os agendamentos de um dia ("AAAA-MM-DD", no fuso da barbearia). */
@@ -66,7 +67,7 @@ export async function listarAgendaDoDia(dia: string): Promise<AgendamentoDaAgend
 
   const { data: agendamentos, error } = await supabase
     .from('appointments')
-    .select('id, starts_at, ends_at, status, total_price_cents, barber_id, client_id, guest_name')
+    .select('id, starts_at, ends_at, status, total_price_cents, barber_id, client_id, guest_name, notes')
     .gte('starts_at', inicio)
     .lt('starts_at', fim)
     .order('starts_at', { ascending: true });
@@ -106,8 +107,31 @@ export async function listarAgendaDoDia(dia: string): Promise<AgendamentoDaAgend
       clienteNome: pessoa?.full_name || a.guest_name || '',
       clienteTelefone: pessoa?.phone ?? null,
       servicos: servicos.data.filter((s) => s.appointment_id === a.id).map((s) => s.service_name),
+      observacao: a.notes,
     };
   });
+}
+
+/**
+ * Encaixe: o admin marca para quem não tem conta (cliente de balcão, telefone).
+ * Pode ser fora da grade de horários, mas nunca por cima de outro agendamento
+ * (o banco recusa com HORARIO_INDISPONIVEL).
+ */
+export async function criarEncaixe(dados: {
+  nome: string;
+  barbeiroId: string;
+  servicos: string[];
+  inicio: string;
+  observacao: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('create_appointment', {
+    p_service_ids: dados.servicos,
+    p_starts_at: dados.inicio,
+    p_barber_id: dados.barbeiroId,
+    p_guest_name: dados.nome,
+    p_notes: dados.observacao,
+  });
+  if (error) throw error;
 }
 
 export async function marcarStatus(id: string, status: 'concluido' | 'falta'): Promise<void> {
@@ -157,13 +181,15 @@ export interface BarbeiroCompleto {
   bio: string;
   ativo: boolean;
   userId: string | null;
+  /** Caminho da foto na pasta "fotos" (ou null). */
+  foto: string | null;
   servicos: string[];
   expediente: { weekday: number; start_time: string; end_time: string }[];
 }
 
 export async function listarBarbeiros(): Promise<BarbeiroCompleto[]> {
   const [barbeiros, servicos, expediente] = await Promise.all([
-    supabase.from('barbers').select('id, display_name, bio, active, user_id, sort_order').order('sort_order'),
+    supabase.from('barbers').select('id, display_name, bio, active, user_id, sort_order, avatar_url').order('sort_order'),
     supabase.from('barber_services').select('barber_id, service_id'),
     supabase.from('working_hours').select('barber_id, weekday, start_time, end_time'),
   ]);
@@ -177,6 +203,7 @@ export async function listarBarbeiros(): Promise<BarbeiroCompleto[]> {
     bio: b.bio,
     ativo: b.active,
     userId: b.user_id,
+    foto: b.avatar_url,
     servicos: servicos.data.filter((s) => s.barber_id === b.id).map((s) => s.service_id),
     expediente: expediente.data.filter((e) => e.barber_id === b.id),
   }));
@@ -200,6 +227,17 @@ export async function salvarBarbeiro(id: string | null, dados: DadosBarbeiro): P
     p_servicos: dados.servicos,
     p_expediente: semanaParaEnvio(dados.semana),
   });
+  if (error) throw error;
+}
+
+// ---------- Fotos ----------
+
+/** Grava (ou tira, com null) a foto de um serviço ou barbeiro. */
+export async function gravarFoto(tipo: 'servicos' | 'barbeiros', id: string, caminho: string | null): Promise<void> {
+  const { error } =
+    tipo === 'servicos'
+      ? await supabase.from('services').update({ photo_url: caminho }).eq('id', id)
+      : await supabase.from('barbers').update({ avatar_url: caminho }).eq('id', id);
   if (error) throw error;
 }
 

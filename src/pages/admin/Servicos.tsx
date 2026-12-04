@@ -4,6 +4,7 @@ import { Plus, Scissors } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { CampoDeFoto } from '@/components/CampoDeFoto';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -15,6 +16,7 @@ import { SkeletonLista } from '@/components/ui/Skeleton';
 import { listarTodosServicos, salvarServico, type Servico } from '@/features/admin/api';
 import { mensagemDeErroAdmin } from '@/features/admin/erros';
 import { servicoSchema, type ServicoForm } from '@/features/admin/validacao';
+import { urlDaFoto } from '@/features/fotos/api';
 import { centavosParaTexto, reaisParaCentavos } from '@/lib/admin';
 import { formatarDuracao, formatarPreco } from '@/lib/formato';
 import { t } from '@/strings/pt-BR';
@@ -40,10 +42,12 @@ function FormularioServico({
   servico,
   proximaOrdem,
   aoSalvar,
+  aoMudarFoto,
 }: {
   servico: Servico | 'novo';
   proximaOrdem: number;
   aoSalvar: () => void;
+  aoMudarFoto: () => void;
 }) {
   const {
     register,
@@ -69,6 +73,11 @@ function FormularioServico({
 
   return (
     <form noValidate onSubmit={handleSubmit((dados) => mutacao.mutate(dados))} className="flex flex-col gap-4">
+      {servico === 'novo' ? (
+        <p className="text-sm text-muted">{t.admin.fotoSalvarAntes}</p>
+      ) : (
+        <CampoDeFoto tipo="servicos" id={servico.id} caminhoAtual={servico.photo_url} aoMudar={aoMudarFoto} />
+      )}
       <Input rotulo={t.admin.rotuloNomeServico} erro={errors.nome?.message} {...register('nome')} />
       <Input rotulo={t.admin.rotuloDescricao} erro={errors.descricao?.message} {...register('descricao')} />
       <div className="grid grid-cols-2 gap-3">
@@ -108,11 +117,15 @@ export default function Servicos() {
 
   const proximaOrdem = Math.max(0, ...(consulta.data ?? []).map((s) => s.sort_order)) + 1;
 
-  function aoSalvar() {
-    setEdicao(null);
+  function recarregar() {
     void queryClient.invalidateQueries({ queryKey: ['admin', 'servicos'] });
     // A vitrine pública e a área do cliente usam outra chave de cache.
     void queryClient.invalidateQueries({ queryKey: ['servicos'] });
+  }
+
+  function aoSalvar() {
+    setEdicao(null);
+    recarregar();
   }
 
   return (
@@ -141,7 +154,10 @@ export default function Servicos() {
           <li key={s.id}>
             <Card aoClicar={() => setEdicao(s)} rotuloAcessivel={`${t.admin.editar}: ${s.name}`}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-1">
+                {s.photo_url ? (
+                  <img src={urlDaFoto(s.photo_url) ?? ''} alt="" className="size-16 shrink-0 rounded-md object-cover" />
+                ) : null}
+                <div className="flex flex-1 flex-col gap-1">
                   <span className="font-medium">{s.name}</span>
                   {s.description ? <span className="text-sm text-muted">{s.description}</span> : null}
                   <span className="text-sm text-muted">{formatarDuracao(s.duration_min)}</span>
@@ -167,6 +183,7 @@ export default function Servicos() {
             servico={edicao}
             proximaOrdem={proximaOrdem}
             aoSalvar={aoSalvar}
+            aoMudarFoto={recarregar}
           />
         ) : null}
       </Dialogo>

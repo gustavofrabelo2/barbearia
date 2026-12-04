@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { CampoDeFoto } from '@/components/CampoDeFoto';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -21,6 +23,7 @@ import {
   type Servico,
 } from '@/features/admin/api';
 import { mensagemDeErroAdmin } from '@/features/admin/erros';
+import { urlDaFoto } from '@/features/fotos/api';
 import { conferirSemana, montarSemana, semanaVazia, type SemanaDeTrabalho } from '@/lib/admin';
 import { nomeDoDiaDaSemana } from '@/lib/formato';
 import { t } from '@/strings/pt-BR';
@@ -128,10 +131,12 @@ function FormularioBarbeiro({
   barbeiro,
   servicos,
   aoSalvar,
+  aoMudarFoto,
 }: {
   barbeiro: BarbeiroCompleto | 'novo';
   servicos: Servico[];
   aoSalvar: () => void;
+  aoMudarFoto: () => void;
 }) {
   const novo = barbeiro === 'novo';
   const {
@@ -160,6 +165,11 @@ function FormularioBarbeiro({
 
   return (
     <form noValidate onSubmit={handleSubmit(enviar)} className="flex flex-col gap-5">
+      {novo ? (
+        <p className="text-sm text-muted">{t.admin.fotoSalvarAntes}</p>
+      ) : (
+        <CampoDeFoto tipo="barbeiros" id={barbeiro.id} caminhoAtual={barbeiro.foto} aoMudar={aoMudarFoto} />
+      )}
       <Input rotulo={t.admin.rotuloNomeBarbeiro} erro={errors.nome?.message} {...register('nome')} />
       <Input rotulo={t.admin.rotuloBio} erro={errors.bio?.message} {...register('bio')} />
       <Checkbox {...register('ativo')}>{t.admin.rotuloAtivoBarbeiro}</Checkbox>
@@ -208,9 +218,13 @@ export default function Barbeiros() {
   const barbeiros = useQuery({ queryKey: ['admin', 'barbeiros'], queryFn: listarBarbeiros });
   const servicos = useQuery({ queryKey: ['admin', 'servicos'], queryFn: listarTodosServicos });
 
+  function recarregar() {
+    void queryClient.invalidateQueries({ queryKey: ['admin'] });
+  }
+
   function aoSalvar() {
     setEdicao(null);
-    void queryClient.invalidateQueries({ queryKey: ['admin'] });
+    recarregar();
   }
 
   const erro = barbeiros.isError || servicos.isError;
@@ -252,7 +266,8 @@ export default function Barbeiros() {
                 rotuloAcessivel={`${t.admin.editar}: ${b.nome}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
+                  <Avatar nome={b.nome} url={urlDaFoto(b.foto)} tamanho={56} />
+                  <div className="flex flex-1 flex-col gap-1">
                     <span className="font-medium">{b.nome}</span>
                     {b.bio ? <span className="text-sm text-muted">{b.bio}</span> : null}
                     <span className="text-sm text-muted">
@@ -278,6 +293,7 @@ export default function Barbeiros() {
             barbeiro={edicao}
             servicos={servicos.data}
             aoSalvar={aoSalvar}
+            aoMudarFoto={recarregar}
           />
         ) : null}
       </Dialogo>

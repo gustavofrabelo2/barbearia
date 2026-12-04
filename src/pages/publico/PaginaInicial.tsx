@@ -8,6 +8,7 @@ import { BotaoVisitante } from '@/components/BotaoVisitante';
 import { classesDoBotao } from '@/components/ui/estilos';
 import { SkeletonLista } from '@/components/ui/Skeleton';
 import { useSessao } from '@/features/auth/sessao';
+import { urlDaFoto } from '@/features/fotos/api';
 import { listarServicos } from '@/features/servicos/api';
 import { formatarDuracao, formatarPreco } from '@/lib/formato';
 import { t } from '@/strings/pt-BR';
@@ -58,7 +59,15 @@ export default function PaginaInicial() {
             <ul className="flex flex-col divide-y divide-border">
               {servicos.data?.map((servico) => (
                 <li key={servico.id} className="flex items-start justify-between gap-4 py-4">
-                  <div className="flex flex-col gap-1">
+                  {servico.photo_url ? (
+                    <img
+                      src={urlDaFoto(servico.photo_url) ?? ''}
+                      alt=""
+                      loading="lazy"
+                      className="size-16 shrink-0 rounded-md object-cover"
+                    />
+                  ) : null}
+                  <div className="flex flex-1 flex-col gap-1">
                     <span className="font-medium">{servico.name}</span>
                     {servico.description ? <span className="text-sm text-muted">{servico.description}</span> : null}
                   </div>

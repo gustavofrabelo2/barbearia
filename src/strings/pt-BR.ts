@@ -182,6 +182,38 @@ export const t = {
     cancelarTitulo: 'Cancelar este horário?',
     cancelarTexto: 'O cliente é avisado e o horário fica livre de novo.',
     cancelarConfirmar: 'Sim, cancelar',
+    observacao: 'Obs.',
+
+    // Encaixe (agendar pelo painel)
+    encaixeBotao: 'Novo agendamento',
+    encaixeTitulo: 'Agendar para um cliente',
+    encaixeTexto:
+      'Para quem chegou na hora ou ligou. Pode ser fora dos horários da agenda, mas não por cima de outro atendimento.',
+    rotuloNomeCliente: 'Nome do cliente',
+    rotuloBarbeiro: 'Barbeiro',
+    rotuloServicos: 'Serviços',
+    rotuloDataHora: 'Data e hora',
+    rotuloObservacao: 'Observação (opcional)',
+    placeholderObservacao: 'Ex.: telefone, preferência de corte',
+    encaixeResumo: 'Total',
+    encaixeConfirmar: 'Agendar',
+    erroNomeCliente: 'Informe o nome do cliente.',
+    erroBarbeiro: 'Escolha o barbeiro.',
+    erroServicos: 'Escolha pelo menos um serviço.',
+    erroDataHora: 'Informe a data e a hora.',
+
+    // Fotos
+    foto: 'Foto',
+    fotoEscolher: 'Escolher foto',
+    fotoTrocar: 'Trocar foto',
+    fotoRemover: 'Remover foto',
+    fotoDica: 'JPG, PNG ou WebP. O site reduz a foto antes de enviar.',
+    fotoSalvarAntes: 'Salve o cadastro primeiro; depois dá para adicionar a foto.',
+    fotoEnviada: 'Foto atualizada.',
+    erroFotoInvalida: 'Não foi possível ler esta imagem. Tente outra foto (JPG, PNG ou WebP).',
+    erroFotoGrande: 'A foto ficou grande demais. Tente outra.',
+    erroFotoSemPermissao:
+      'Não foi possível enviar a foto. No modo demonstração há um limite de fotos por visitante e por dia.',
 
     // Serviços
     servicosTitulo: 'Serviços',
