@@ -47,6 +47,30 @@ export async function buscarIndicadores(): Promise<Indicadores> {
   return data as unknown as Indicadores;
 }
 
+// ---------- Relatórios ----------
+
+export interface Relatorio {
+  concluidos: number;
+  faltas: number;
+  cancelados: number;
+  agendados: number;
+  faturamento_cents: number;
+  previsto_cents: number;
+  ticket_medio_cents: number | null;
+  /** % de quem veio entre concluídos e faltas; null sem dados. */
+  comparecimento: number | null;
+  por_barbeiro: { nome: string; concluidos: number; faltas: number; cancelados: number; faturamento_cents: number }[];
+  por_servico: { nome: string; quantidade: number; faturamento_cents: number }[];
+  por_dia: { dia: string; concluidos: number; faturamento_cents: number }[];
+}
+
+/** Números do período (datas AAAA-MM-DD no fuso da barbearia). O banco aplica a privacidade do admin demo. */
+export async function buscarRelatorio(de: string, ate: string): Promise<Relatorio> {
+  const { data, error } = await supabase.rpc('admin_relatorio', { p_de: de, p_ate: ate });
+  if (error) throw error;
+  return data as unknown as Relatorio;
+}
+
 export interface AgendamentoDaAgenda {
   id: string;
   startsAt: string;

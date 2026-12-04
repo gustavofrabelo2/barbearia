@@ -8,6 +8,7 @@ import Ajustes from '@/pages/admin/Ajustes';
 import Barbeiros from '@/pages/admin/Barbeiros';
 import Equipe from '@/pages/admin/Equipe';
 import Painel from '@/pages/admin/Painel';
+import Relatorios from '@/pages/admin/Relatorios';
 import ServicosAdmin from '@/pages/admin/Servicos';
 import Cadastro from '@/pages/auth/Cadastro';
 import Entrar from '@/pages/auth/Entrar';
@@ -56,6 +57,7 @@ export const roteador = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Painel /> },
+      { path: 'relatorios', element: <Relatorios /> },
       { path: 'servicos', element: <ServicosAdmin /> },
       { path: 'barbeiros', element: <Barbeiros /> },
       { path: 'equipe', element: <Equipe /> },

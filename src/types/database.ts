@@ -666,6 +666,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      admin_relatorio: { Args: { p_de: string; p_ate: string }; Returns: Json };
       admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_enfileirar_marketing: { Args: { p_title: string; p_body: string }; Returns: number };
       admin_link_barber: { Args: { p_barber_id: string; p_user_id: string | null }; Returns: undefined };

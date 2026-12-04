@@ -98,7 +98,7 @@ Cada fase termina com `typecheck`, `lint` e `test` verdes e um commit.
 | D1 | Domínio `barbearia.gustavorabelo.dev.br` (Vercel + Registro.br) | aguardando o Gustavo |
 | D2 | Admin com mais liberdade: agendar manualmente (encaixe), subir fotos de serviços e barbeiros | feito (migration `20261205000100_fotos`) |
 | D3 | Agendamento melhor: categorias, fotos, escolher o barbeiro, calendário com mês, remarcar | feito (migration `20261206000100_agendamento_melhor`) |
-| D4 | Relatórios no admin: atendimentos, comparecimento x faltas, faturamento por barbeiro, quem mais atendeu | a fazer |
+| D4 | Relatórios no admin: atendimentos, comparecimento x faltas, faturamento por barbeiro, quem mais atendeu | feito (migration `20261206000200_relatorios`, aba Relatórios) |
 | D5 | Login com Google (grátis) | a fazer |
 | D6 | Asaas opcional (liga/desliga por barbearia) | depois |
 

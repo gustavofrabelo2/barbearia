@@ -1,4 +1,4 @@
-import { CalendarDays, Scissors, Settings, Users, UserRound, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChartColumn, Scissors, Settings, Users, UserRound, type LucideIcon } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 
 import { brand, images } from '@/brand';
@@ -15,6 +15,7 @@ interface ItemDoMenu {
 
 const MENU: ItemDoMenu[] = [
   { para: '/admin', rotulo: t.admin.abaPainel, icone: CalendarDays, exato: true },
+  { para: '/admin/relatorios', rotulo: t.admin.abaRelatorios, icone: ChartColumn },
   { para: '/admin/servicos', rotulo: t.admin.abaServicos, icone: Scissors },
   { para: '/admin/barbeiros', rotulo: t.admin.abaBarbeiros, icone: UserRound },
   { para: '/admin/equipe', rotulo: t.admin.abaEquipe, icone: Users },
@@ -78,7 +79,7 @@ export function LayoutAdmin() {
         aria-label={t.comum.menuPrincipal}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className={juntarClasses('grid', ehDemo ? 'grid-cols-4' : 'grid-cols-5')}>
+        <ul className={juntarClasses('grid', ehDemo ? 'grid-cols-5' : 'grid-cols-6')}>
           {menu.map(({ para, rotulo, icone: Icone, exato }) => (
             <li key={para}>
               <NavLink

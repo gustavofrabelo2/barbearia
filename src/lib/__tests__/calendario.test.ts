@@ -6,6 +6,8 @@ import {
   cortarPeriodo,
   mesDe,
   nomeDoMes,
+  periodoPronto,
+  preencherDias,
   semanasDoMes,
   somarMeses,
   ultimoDiaDoMes,
@@ -81,5 +83,32 @@ describe('barbeirosQueFazemTudo', () => {
       'a',
     ]);
     expect(barbeirosQueFazemTudo(barbeiros, faz, ['corte']).map((b) => b.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('periodoPronto', () => {
+  it('monta este mês, mês passado e os últimos dias', () => {
+    expect(periodoPronto('esteMes', '2026-12-04')).toEqual({ de: '2026-12-01', ate: '2026-12-31' });
+    expect(periodoPronto('mesPassado', '2027-01-10')).toEqual({
+      de: '2026-12-01',
+      ate: '2026-12-31',
+    });
+    expect(periodoPronto('7dias', '2026-12-04')).toEqual({ de: '2026-11-28', ate: '2026-12-04' });
+    expect(periodoPronto('30dias', '2026-12-04')).toEqual({ de: '2026-11-05', ate: '2026-12-04' });
+  });
+});
+
+describe('preencherDias', () => {
+  it('completa com zero os dias sem movimento', () => {
+    const dias = preencherDias(
+      '2026-12-01',
+      '2026-12-03',
+      [{ dia: '2026-12-02', valor: 5 }],
+      (dia) => ({
+        dia,
+        valor: 0,
+      }),
+    );
+    expect(dias.map((d) => d.valor)).toEqual([0, 5, 0]);
   });
 });

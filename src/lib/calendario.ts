@@ -141,3 +141,42 @@ export function barbeirosQueFazemTudo<T extends { id: string }>(
     ),
   );
 }
+
+export type PeriodoPronto = 'esteMes' | 'mesPassado' | '7dias' | '30dias';
+
+/** Datas de início e fim (inclusive) de cada atalho de período dos relatórios. */
+export function periodoPronto(tipo: PeriodoPronto, hoje: string): { de: string; ate: string } {
+  const mes = mesDe(hoje);
+  switch (tipo) {
+    case 'esteMes':
+      return { de: primeiroDiaDoMes(mes), ate: ultimoDiaDoMes(mes) };
+    case 'mesPassado': {
+      const anterior = somarMeses(mes, -1);
+      return { de: primeiroDiaDoMes(anterior), ate: ultimoDiaDoMes(anterior) };
+    }
+    case '7dias':
+      return { de: somarDiasIso(hoje, -6), ate: hoje };
+    case '30dias':
+      return { de: somarDiasIso(hoje, -29), ate: hoje };
+  }
+}
+
+function somarDiasIso(dataIso: string, dias: number): string {
+  const [ano, m, dia] = dataIso.split('-').map(Number);
+  return paraIso(ano ?? 1970, m ?? 1, (dia ?? 1) + dias);
+}
+
+/** Uma entrada por dia do período, com zero nos dias sem movimento (para o gráfico não pular dias). */
+export function preencherDias<T extends { dia: string }>(
+  de: string,
+  ate: string,
+  linhas: readonly T[],
+  vazio: (dia: string) => T,
+): T[] {
+  const porDia = new Map(linhas.map((l) => [l.dia, l]));
+  const resultado: T[] = [];
+  for (let dia = de; dia <= ate; dia = somarDiasIso(dia, 1)) {
+    resultado.push(porDia.get(dia) ?? vazio(dia));
+  }
+  return resultado;
+}
