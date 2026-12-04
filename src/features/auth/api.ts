@@ -39,7 +39,10 @@ export async function cadastrar(dados: DadosCadastro): Promise<{ logadoDeImediat
 }
 
 export async function entrar(email: string, senha: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password: senha,
+  });
   if (error) throw error;
 }
 
@@ -50,6 +53,19 @@ export async function entrar(email: string, senha: string): Promise<void> {
  * pelo banco (limpar_visitantes_antigos). Só funciona se o login anônimo
  * estiver ligado no painel do Supabase — numa barbearia de verdade, fica desligado.
  */
+/**
+ * "Continuar com Google": o navegador vai para o Google e volta para /app já logado.
+ * O endereço de volta precisa estar na lista "Redirect URLs" do Supabase.
+ * Na primeira vez, o banco cria o perfil com o nome que vem do Google.
+ */
+export async function entrarComGoogle(): Promise<void> {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${window.location.origin}/app` },
+  });
+  if (error) throw error;
+}
+
 export async function entrarComoVisitante(): Promise<void> {
   const { error } = await supabase.auth.signInAnonymously({
     options: {
@@ -69,7 +85,11 @@ export async function entrarComoAdminDemo(): Promise<void> {
   if (!data.session) {
     const { error } = await supabase.auth.signInAnonymously({
       options: {
-        data: { full_name: 'Visitante (admin demo)', accepted_terms: 'true', marketing_opt_in: 'false' },
+        data: {
+          full_name: 'Visitante (admin demo)',
+          accepted_terms: 'true',
+          marketing_opt_in: 'false',
+        },
       },
     });
     if (error) throw error;

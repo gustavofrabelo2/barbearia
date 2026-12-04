@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
 
 import { brand } from '@/brand';
+import { BotaoGoogle } from '@/components/BotaoGoogle';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -51,7 +52,11 @@ export default function Cadastro() {
   if (cadastroPendente) {
     return (
       <div className="mx-auto max-w-md px-4 py-12">
-        <EmptyState icone={MailCheck} titulo={t.auth.cadastroConcluidoTitulo} texto={t.auth.cadastroConcluidoTexto}>
+        <EmptyState
+          icone={MailCheck}
+          titulo={t.auth.cadastroConcluidoTitulo}
+          texto={t.auth.cadastroConcluidoTexto}
+        >
           <Link to="/entrar" replace className={classesDoBotao('primario', false)}>
             {t.auth.botaoEntrar}
           </Link>
@@ -67,7 +72,11 @@ export default function Cadastro() {
         <p className="text-muted">{t.auth.subtituloCadastro}</p>
       </div>
 
-      <form noValidate onSubmit={handleSubmit((dados) => mutacao.mutate(dados))} className="flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={handleSubmit((dados) => mutacao.mutate(dados))}
+        className="flex flex-col gap-4"
+      >
         <Input
           rotulo={t.auth.rotuloNomeCompleto}
           autoComplete="name"
@@ -123,7 +132,12 @@ export default function Cadastro() {
             {t.auth.aceiteTermosLabel}
           </Checkbox>
           <div className="flex flex-wrap gap-x-4 gap-y-1 pl-8 text-sm">
-            <a href={brand.links.termosUso} target="_blank" rel="noreferrer" className="text-primary underline">
+            <a
+              href={brand.links.termosUso}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline"
+            >
               {t.auth.verTermos}
             </a>
             <a
@@ -149,6 +163,8 @@ export default function Cadastro() {
           {t.auth.botaoCriarConta}
         </Button>
       </form>
+
+      <BotaoGoogle />
 
       <Link to="/entrar" state={local.state} className={classesDoBotao('fantasma')}>
         {t.auth.linkIrParaLogin}

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
 
 import { BotaoAdminDemo } from '@/components/BotaoAdminDemo';
+import { BotaoGoogle } from '@/components/BotaoGoogle';
 import { BotaoVisitante } from '@/components/BotaoVisitante';
 import { Button } from '@/components/ui/Button';
 import { classesDoBotao } from '@/components/ui/estilos';
@@ -37,7 +38,11 @@ export default function Entrar() {
         <p className="text-muted">{t.auth.subtituloEntrar}</p>
       </div>
 
-      <form noValidate onSubmit={handleSubmit((dados) => mutacao.mutate(dados))} className="flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={handleSubmit((dados) => mutacao.mutate(dados))}
+        className="flex flex-col gap-4"
+      >
         <Input
           rotulo={t.auth.rotuloEmail}
           type="email"
@@ -65,6 +70,7 @@ export default function Entrar() {
         </Button>
       </form>
 
+      <BotaoGoogle />
       <BotaoVisitante />
       <BotaoAdminDemo />
 

@@ -63,6 +63,9 @@ export const t = {
     erroSenhaObrigatoria: 'Informe a senha.',
     erroSenhaCurta: 'A senha precisa ter pelo menos 8 caracteres.',
     botaoTestarVisitante: 'Testar como visitante',
+    botaoGoogle: 'Continuar com Google',
+    avisoGoogle: 'Ao continuar, você aceita os termos de uso e a política de privacidade.',
+    erroGoogle: 'Não foi possível entrar com o Google. Tente de novo.',
     avisoVisitante:
       'Cria uma conta temporária de demonstração, apagada em até 7 dias. Ao entrar, você aceita os termos de uso.',
     erroVisitante: 'Não foi possível entrar como visitante agora. Tente criar uma conta.',
