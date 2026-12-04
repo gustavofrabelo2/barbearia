@@ -15,7 +15,7 @@ describe('montarAgendamentos', () => {
         },
       ],
       [
-        { appointment_id: 'a1', service_name: 'Corte', price_cents: 4500, covered_by_plan: false },
+        { appointment_id: 'a1', service_id: 's1', service_name: 'Corte', price_cents: 4500, covered_by_plan: false },
       ],
       [{ id: 'b1', display_name: 'Rafael' }],
     );
@@ -28,8 +28,9 @@ describe('montarAgendamentos', () => {
         status: 'agendado',
         totalPriceCents: 4500,
         totalDurationMin: 30,
+        barberId: 'b1',
         barberNome: 'Rafael',
-        servicos: [{ nome: 'Corte', precoCents: 4500, cobertoPeloPlano: false }],
+        servicos: [{ id: 's1', nome: 'Corte', precoCents: 4500, cobertoPeloPlano: false }],
       },
     ]);
   });
@@ -70,6 +71,7 @@ describe('separarProximosEHistorico', () => {
       status,
       totalPriceCents: 0,
       totalDurationMin: 30,
+      barberId: 'b1',
       barberNome: '',
       servicos: [],
     };

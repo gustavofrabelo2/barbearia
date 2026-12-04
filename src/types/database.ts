@@ -405,6 +405,7 @@ export type Database = {
       services: {
         Row: {
           active: boolean;
+          category: string;
           created_at: string;
           description: string;
           duration_min: number;
@@ -417,6 +418,7 @@ export type Database = {
         };
         Insert: {
           active?: boolean;
+          category?: string;
           created_at?: string;
           description?: string;
           duration_min: number;
@@ -429,6 +431,7 @@ export type Database = {
         };
         Update: {
           active?: boolean;
+          category?: string;
           created_at?: string;
           description?: string;
           duration_min?: number;
@@ -676,6 +679,7 @@ export type Database = {
       current_barber_id: { Args: Record<PropertyKey, never>; Returns: string };
       enfileirar_lembretes: { Args: Record<PropertyKey, never>; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_available_days: { Args: { p_service_ids: string[]; p_from: string; p_to: string; p_barber_id?: string }; Returns: string[] };
       get_available_slots: { Args: { p_service_ids: string[]; p_date: string; p_barber_id?: string }; Returns: { barber_id: string; starts_at: string; ends_at: string }[] };
       get_my_subscription: { Args: Record<PropertyKey, never>; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };

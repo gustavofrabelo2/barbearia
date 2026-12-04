@@ -18,6 +18,7 @@ export interface LinhaAgendamento {
 
 export interface LinhaServicoDoAgendamento {
   appointment_id: string;
+  service_id: string;
   service_name: string;
   price_cents: number;
   covered_by_plan: boolean;
@@ -29,6 +30,7 @@ export interface LinhaBarbeiro {
 }
 
 export interface ServicoDoAgendamento {
+  id: string;
   nome: string;
   precoCents: number;
   cobertoPeloPlano: boolean;
@@ -41,6 +43,7 @@ export interface AgendamentoCompleto {
   status: Enums<'appointment_status'>;
   totalPriceCents: number;
   totalDurationMin: number;
+  barberId: string;
   barberNome: string;
   servicos: ServicoDoAgendamento[];
 }
@@ -65,8 +68,10 @@ export function montarAgendamentos(
     status: a.status,
     totalPriceCents: a.total_price_cents,
     totalDurationMin: a.total_duration_min,
+    barberId: a.barber_id,
     barberNome: nomePorBarbeiro.get(a.barber_id) ?? '',
     servicos: (servicosPorAgendamento.get(a.id) ?? []).map((s) => ({
+      id: s.service_id,
       nome: s.service_name,
       precoCents: s.price_cents,
       cobertoPeloPlano: s.covered_by_plan,

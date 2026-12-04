@@ -43,17 +43,23 @@ interface PropsItem {
 function ItemAgendamento({ agendamento, antecedenciaMin, aoCancelar }: PropsItem) {
   // Só para mostrar ou esconder o botão. Quem decide de verdade é o banco
   // (cancel_appointment confere o prazo de novo).
-  const podeCancelar = agendamento.status === 'agendado' && podeAlterar(agendamento.startsAt, antecedenciaMin);
+  const podeCancelar =
+    agendamento.status === 'agendado' && podeAlterar(agendamento.startsAt, antecedenciaMin);
 
   return (
     <Card>
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col">
-            <span className="font-medium first-letter:uppercase">{formatarDataLonga(agendamento.startsAt)}</span>
+            <span className="font-medium first-letter:uppercase">
+              {formatarDataLonga(agendamento.startsAt)}
+            </span>
             <span className="text-muted">{formatarHora(agendamento.startsAt)}</span>
           </div>
-          <Badge texto={TEXTO_DO_STATUS[agendamento.status]} tom={TOM_DO_STATUS[agendamento.status]} />
+          <Badge
+            texto={TEXTO_DO_STATUS[agendamento.status]}
+            tom={TOM_DO_STATUS[agendamento.status]}
+          />
         </div>
 
         <p className="text-sm text-muted">
@@ -65,9 +71,25 @@ function ItemAgendamento({ agendamento, antecedenciaMin, aoCancelar }: PropsItem
 
         {agendamento.status === 'agendado' ? (
           podeCancelar ? (
-            <Button variante="secundario" onClick={() => aoCancelar(agendamento)}>
-              {t.cliente.botaoCancelarAgendamento}
-            </Button>
+            // Remarcar segue o mesmo prazo do cancelamento (o banco confere em reschedule_appointment).
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Link
+                to={{
+                  pathname: '/app/agendar',
+                  search: new URLSearchParams({
+                    servicos: agendamento.servicos.map((s) => s.id).join(','),
+                    barbeiro: agendamento.barberId,
+                    remarcar: agendamento.id,
+                  }).toString(),
+                }}
+                className={classesDoBotao('primario')}
+              >
+                {t.cliente.botaoRemarcar}
+              </Link>
+              <Button variante="secundario" onClick={() => aoCancelar(agendamento)}>
+                {t.cliente.botaoCancelarAgendamento}
+              </Button>
+            </div>
           ) : (
             <p className="text-sm text-muted">{t.cliente.avisoAntecedenciaCancelamento}</p>
           )
@@ -83,7 +105,9 @@ export default function Agendamentos() {
   const [paraCancelar, setParaCancelar] = useState<AgendamentoCompleto | null>(null);
   // A faixa "Agendamento confirmado!" some depois de qualquer cancelamento,
   // para não ficar dizendo "confirmado" ao lado de um item cancelado.
-  const [mostrarAvisoCriado, setMostrarAvisoCriado] = useState(estado?.criado === true);
+  const [mostrarAvisoCriado, setMostrarAvisoCriado] = useState(
+    estado?.criado === true || estado?.remarcado === true,
+  );
 
   const consulta = useQuery({ queryKey: ['agendamentos'], queryFn: listarMeusAgendamentos });
   const consultaConfig = useQuery({ queryKey: ['configuracoes'], queryFn: buscarConfiguracoes });
@@ -110,20 +134,30 @@ export default function Agendamentos() {
       <h1 className="titulo text-4xl">{t.cliente.abaAgendamentos}</h1>
 
       {mostrarAvisoCriado ? (
-        <p role="status" className="flex items-center gap-2 rounded-md bg-success px-4 py-3 font-medium text-on-status">
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-md bg-success px-4 py-3 font-medium text-on-status"
+        >
           <CircleCheck className="size-5 shrink-0" aria-hidden />
-          {t.cliente.agendamentoCriado}
+          {estado?.remarcado ? t.cliente.agendamentoRemarcado : t.cliente.agendamentoCriado}
         </p>
       ) : null}
 
       {consulta.isPending ? <SkeletonLista itens={3} altura={140} /> : null}
 
       {consulta.isError ? (
-        <ErrorState mensagem={t.cliente.agendamentosErro} aoTentarDeNovo={() => void consulta.refetch()} />
+        <ErrorState
+          mensagem={t.cliente.agendamentosErro}
+          aoTentarDeNovo={() => void consulta.refetch()}
+        />
       ) : null}
 
       {consulta.data && consulta.data.length === 0 ? (
-        <EmptyState icone={CalendarClock} titulo={t.cliente.agendamentosVazioTitulo} texto={t.cliente.agendamentosVazioTexto}>
+        <EmptyState
+          icone={CalendarClock}
+          titulo={t.cliente.agendamentosVazioTitulo}
+          texto={t.cliente.agendamentosVazioTexto}
+        >
           <Link to="/app" className={classesDoBotao('primario', false)}>
             {t.publico.botaoAgendar}
           </Link>
@@ -136,11 +170,17 @@ export default function Agendamentos() {
       ].map((secao) =>
         secao.itens.length > 0 ? (
           <section key={secao.titulo} className="flex flex-col gap-3">
-            <h2 className="text-sm font-medium tracking-wide text-muted uppercase">{secao.titulo}</h2>
+            <h2 className="text-sm font-medium tracking-wide text-muted uppercase">
+              {secao.titulo}
+            </h2>
             <ul className="flex flex-col gap-3">
               {secao.itens.map((a) => (
                 <li key={a.id}>
-                  <ItemAgendamento agendamento={a} antecedenciaMin={antecedenciaMin} aoCancelar={setParaCancelar} />
+                  <ItemAgendamento
+                    agendamento={a}
+                    antecedenciaMin={antecedenciaMin}
+                    aoCancelar={setParaCancelar}
+                  />
                 </li>
               ))}
             </ul>
@@ -148,7 +188,11 @@ export default function Agendamentos() {
         ) : null,
       )}
 
-      <Dialogo aberto={paraCancelar !== null} aoFechar={fecharCancelamento} titulo={t.cliente.cancelarAgendamentoTitulo}>
+      <Dialogo
+        aberto={paraCancelar !== null}
+        aoFechar={fecharCancelamento}
+        titulo={t.cliente.cancelarAgendamentoTitulo}
+      >
         {paraCancelar ? (
           <div className="flex flex-col gap-3">
             <p className="text-muted">{t.cliente.cancelarAgendamentoTexto}</p>
@@ -157,7 +201,11 @@ export default function Agendamentos() {
                 {mensagemDeErroAgendamento(mutacao.error)}
               </p>
             ) : null}
-            <Button variante="perigo" onClick={() => mutacao.mutate(paraCancelar.id)} carregando={mutacao.isPending}>
+            <Button
+              variante="perigo"
+              onClick={() => mutacao.mutate(paraCancelar.id)}
+              carregando={mutacao.isPending}
+            >
               {t.cliente.cancelarAgendamentoConfirmar}
             </Button>
             <Button variante="secundario" onClick={fecharCancelamento} disabled={mutacao.isPending}>

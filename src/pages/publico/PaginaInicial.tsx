@@ -1,5 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { AtSign, CalendarCheck, Clock, Crown, MapPin, MessageCircle, type LucideIcon } from 'lucide-react';
+import {
+  AtSign,
+  CalendarCheck,
+  Clock,
+  Crown,
+  MapPin,
+  MessageCircle,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 
 import { brand, images } from '@/brand';
@@ -10,6 +18,7 @@ import { SkeletonLista } from '@/components/ui/Skeleton';
 import { useSessao } from '@/features/auth/sessao';
 import { urlDaFoto } from '@/features/fotos/api';
 import { listarServicos } from '@/features/servicos/api';
+import { agruparPorCategoria } from '@/lib/calendario';
 import { formatarDuracao, formatarPreco } from '@/lib/formato';
 import { t } from '@/strings/pt-BR';
 
@@ -23,6 +32,7 @@ export default function PaginaInicial() {
   const { contato } = brand;
   // Serviços ativos são públicos (RLS libera leitura para visitante sem login).
   const servicos = useQuery({ queryKey: ['servicos'], queryFn: listarServicos });
+  const gruposDeServicos = agruparPorCategoria(servicos.data ?? [], t.cliente.semCategoria);
 
   return (
     <>
@@ -56,28 +66,43 @@ export default function PaginaInicial() {
               {t.publico.tituloServicos}
             </h2>
             {servicos.isPending ? <SkeletonLista itens={4} altura={64} /> : null}
-            <ul className="flex flex-col divide-y divide-border">
-              {servicos.data?.map((servico) => (
-                <li key={servico.id} className="flex items-start justify-between gap-4 py-4">
-                  {servico.photo_url ? (
-                    <img
-                      src={urlDaFoto(servico.photo_url) ?? ''}
-                      alt=""
-                      loading="lazy"
-                      className="size-16 shrink-0 rounded-md object-cover"
-                    />
-                  ) : null}
-                  <div className="flex flex-1 flex-col gap-1">
-                    <span className="font-medium">{servico.name}</span>
-                    {servico.description ? <span className="text-sm text-muted">{servico.description}</span> : null}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="font-medium text-primary">{formatarPreco(servico.price_cents)}</span>
-                    <span className="text-sm text-muted">{formatarDuracao(servico.duration_min)}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {gruposDeServicos.map((grupo) => (
+              <div key={grupo.categoria} className="mb-6 last:mb-0">
+                {gruposDeServicos.length > 1 ? (
+                  <h3 className="text-sm font-medium tracking-wide text-muted uppercase">
+                    {grupo.categoria}
+                  </h3>
+                ) : null}
+                <ul className="flex flex-col divide-y divide-border">
+                  {grupo.itens.map((servico) => (
+                    <li key={servico.id} className="flex items-start justify-between gap-4 py-4">
+                      {servico.photo_url ? (
+                        <img
+                          src={urlDaFoto(servico.photo_url) ?? ''}
+                          alt=""
+                          loading="lazy"
+                          className="size-16 shrink-0 rounded-md object-cover"
+                        />
+                      ) : null}
+                      <div className="flex flex-1 flex-col gap-1">
+                        <span className="font-medium">{servico.name}</span>
+                        {servico.description ? (
+                          <span className="text-sm text-muted">{servico.description}</span>
+                        ) : null}
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="font-medium text-primary">
+                          {formatarPreco(servico.price_cents)}
+                        </span>
+                        <span className="text-sm text-muted">
+                          {formatarDuracao(servico.duration_min)}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -91,7 +116,10 @@ export default function PaginaInicial() {
             {brand.boasVindas.onboarding.map((destaque, indice) => {
               const Icone = ICONES_DESTAQUE[indice % ICONES_DESTAQUE.length] ?? CalendarCheck;
               return (
-                <li key={destaque.titulo} className="rounded-lg border border-border bg-background p-6">
+                <li
+                  key={destaque.titulo}
+                  className="rounded-lg border border-border bg-background p-6"
+                >
                   <Icone className="mb-4 size-8 text-primary" aria-hidden />
                   <h3 className="mb-2 text-lg font-medium">{destaque.titulo}</h3>
                   <p className="text-muted">{destaque.texto}</p>
@@ -132,7 +160,12 @@ export default function PaginaInicial() {
               <AtSign className="size-5" aria-hidden />
               {t.publico.instagram}
             </a>
-            <a href={contato.mapaUrl} target="_blank" rel="noreferrer" className={classesDoBotao('fantasma')}>
+            <a
+              href={contato.mapaUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={classesDoBotao('fantasma')}
+            >
               {t.publico.verNoMapa}
             </a>
           </div>

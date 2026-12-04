@@ -26,11 +26,20 @@ type Edicao = Servico | 'novo' | null;
 
 function valoresIniciais(servico: Servico | 'novo', proximaOrdem: number): ServicoForm {
   if (servico === 'novo') {
-    return { nome: '', descricao: '', duracao: '30', preco: '', ordem: String(proximaOrdem), ativo: true };
+    return {
+      nome: '',
+      descricao: '',
+      categoria: '',
+      duracao: '30',
+      preco: '',
+      ordem: String(proximaOrdem),
+      ativo: true,
+    };
   }
   return {
     nome: servico.name,
     descricao: servico.description,
+    categoria: servico.category,
     duracao: String(servico.duration_min),
     preco: centavosParaTexto(servico.price_cents),
     ordem: String(servico.sort_order),
@@ -41,11 +50,13 @@ function valoresIniciais(servico: Servico | 'novo', proximaOrdem: number): Servi
 function FormularioServico({
   servico,
   proximaOrdem,
+  categorias,
   aoSalvar,
   aoMudarFoto,
 }: {
   servico: Servico | 'novo';
   proximaOrdem: number;
+  categorias: string[];
   aoSalvar: () => void;
   aoMudarFoto: () => void;
 }) {
@@ -63,6 +74,7 @@ function FormularioServico({
       salvarServico(servico === 'novo' ? null : servico.id, {
         name: dados.nome,
         description: dados.descricao,
+        category: dados.categoria,
         duration_min: Number(dados.duracao),
         price_cents: reaisParaCentavos(dados.preco) ?? 0,
         sort_order: Number(dados.ordem),
@@ -72,14 +84,41 @@ function FormularioServico({
   });
 
   return (
-    <form noValidate onSubmit={handleSubmit((dados) => mutacao.mutate(dados))} className="flex flex-col gap-4">
+    <form
+      noValidate
+      onSubmit={handleSubmit((dados) => mutacao.mutate(dados))}
+      className="flex flex-col gap-4"
+    >
       {servico === 'novo' ? (
         <p className="text-sm text-muted">{t.admin.fotoSalvarAntes}</p>
       ) : (
-        <CampoDeFoto tipo="servicos" id={servico.id} caminhoAtual={servico.photo_url} aoMudar={aoMudarFoto} />
+        <CampoDeFoto
+          tipo="servicos"
+          id={servico.id}
+          caminhoAtual={servico.photo_url}
+          aoMudar={aoMudarFoto}
+        />
       )}
       <Input rotulo={t.admin.rotuloNomeServico} erro={errors.nome?.message} {...register('nome')} />
-      <Input rotulo={t.admin.rotuloDescricao} erro={errors.descricao?.message} {...register('descricao')} />
+      <Input
+        rotulo={t.admin.rotuloDescricao}
+        erro={errors.descricao?.message}
+        {...register('descricao')}
+      />
+      <Input
+        rotulo={t.admin.rotuloCategoria}
+        placeholder={t.admin.placeholderCategoria}
+        list="categorias-existentes"
+        maxLength={40}
+        erro={errors.categoria?.message}
+        {...register('categoria')}
+      />
+      {/* Sugere as categorias já usadas, para não criar "Barba" e "Barbas" por engano. */}
+      <datalist id="categorias-existentes">
+        {categorias.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
       <div className="grid grid-cols-2 gap-3">
         <Input
           rotulo={t.admin.rotuloPreco}
@@ -95,7 +134,12 @@ function FormularioServico({
           {...register('duracao')}
         />
       </div>
-      <Input rotulo={t.admin.rotuloOrdem} inputMode="numeric" erro={errors.ordem?.message} {...register('ordem')} />
+      <Input
+        rotulo={t.admin.rotuloOrdem}
+        inputMode="numeric"
+        erro={errors.ordem?.message}
+        {...register('ordem')}
+      />
       <Checkbox {...register('ativo')}>{t.admin.rotuloAtivoServico}</Checkbox>
 
       {mutacao.isError ? (
@@ -115,6 +159,9 @@ export default function Servicos() {
   const [edicao, setEdicao] = useState<Edicao>(null);
   const consulta = useQuery({ queryKey: ['admin', 'servicos'], queryFn: listarTodosServicos });
 
+  const categorias = [
+    ...new Set((consulta.data ?? []).map((s) => s.category.trim()).filter(Boolean)),
+  ];
   const proximaOrdem = Math.max(0, ...(consulta.data ?? []).map((s) => s.sort_order)) + 1;
 
   function recarregar() {
@@ -143,7 +190,10 @@ export default function Servicos() {
 
       {consulta.isPending ? <SkeletonLista itens={4} altura={88} /> : null}
       {consulta.isError ? (
-        <ErrorState mensagem={t.admin.erroCarregar} aoTentarDeNovo={() => void consulta.refetch()} />
+        <ErrorState
+          mensagem={t.admin.erroCarregar}
+          aoTentarDeNovo={() => void consulta.refetch()}
+        />
       ) : null}
       {consulta.data && consulta.data.length === 0 ? (
         <EmptyState icone={Scissors} titulo={t.admin.servicosVazio} texto="" />
@@ -155,16 +205,28 @@ export default function Servicos() {
             <Card aoClicar={() => setEdicao(s)} rotuloAcessivel={`${t.admin.editar}: ${s.name}`}>
               <div className="flex items-start justify-between gap-3">
                 {s.photo_url ? (
-                  <img src={urlDaFoto(s.photo_url) ?? ''} alt="" className="size-16 shrink-0 rounded-md object-cover" />
+                  <img
+                    src={urlDaFoto(s.photo_url) ?? ''}
+                    alt=""
+                    className="size-16 shrink-0 rounded-md object-cover"
+                  />
                 ) : null}
                 <div className="flex flex-1 flex-col gap-1">
                   <span className="font-medium">{s.name}</span>
-                  {s.description ? <span className="text-sm text-muted">{s.description}</span> : null}
+                  {s.category ? (
+                    <span className="text-xs tracking-wide text-muted uppercase">{s.category}</span>
+                  ) : null}
+                  {s.description ? (
+                    <span className="text-sm text-muted">{s.description}</span>
+                  ) : null}
                   <span className="text-sm text-muted">{formatarDuracao(s.duration_min)}</span>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <span className="font-medium text-primary">{formatarPreco(s.price_cents)}</span>
-                  <Badge texto={s.active ? t.admin.ativo : t.admin.inativo} tom={s.active ? 'sucesso' : 'neutro'} />
+                  <Badge
+                    texto={s.active ? t.admin.ativo : t.admin.inativo}
+                    tom={s.active ? 'sucesso' : 'neutro'}
+                  />
                 </div>
               </div>
             </Card>
@@ -182,6 +244,7 @@ export default function Servicos() {
             key={edicao === 'novo' ? 'novo' : edicao.id}
             servico={edicao}
             proximaOrdem={proximaOrdem}
+            categorias={categorias}
             aoSalvar={aoSalvar}
             aoMudarFoto={recarregar}
           />

@@ -160,6 +160,7 @@ export async function listarTodosServicos(): Promise<Servico[]> {
 export interface DadosServico {
   name: string;
   description: string;
+  category: string;
   duration_min: number;
   price_cents: number;
   active: boolean;

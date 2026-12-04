@@ -14,6 +14,7 @@ const inteiroEntre = (min: number, max: number, mensagem: string) =>
 export const servicoSchema = z.object({
   nome: z.string().trim().min(1, t.admin.erroNomeObrigatorio),
   descricao: z.string().trim(),
+  categoria: z.string().trim().max(40),
   duracao: inteiroEntre(5, 480, t.admin.erroDuracao),
   preco: z.string().refine((v) => reaisParaCentavos(v) !== null, t.admin.erroPreco),
   ordem: inteiroEntre(0, 9999, t.admin.erroOrdem),
