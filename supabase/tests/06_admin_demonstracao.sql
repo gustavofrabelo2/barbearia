@@ -46,6 +46,9 @@ insert into public.appointments (id, client_id, guest_name, created_by, barber_i
   -- encaixe com nome de pessoa real, feito pelo admin real
   ('d0000000-0000-0000-0000-0000000000a3', null, 'Fulano de Verdade', (select id from ids where nome = 'admin'),
    '30000000-0000-0000-0000-000000000001', now() + interval '3 days', now() + interval '3 days 30 minutes', 30, 4500),
+  -- encaixe sem autor (ex.: quem criou teve a conta apagada): tratado como real
+  ('d0000000-0000-0000-0000-0000000000a5', null, 'Autor apagado', null,
+   '30000000-0000-0000-0000-000000000003', now() + interval '3 days', now() + interval '3 days 30 minutes', 30, 4500),
   -- encaixe feito por visitante
   ('d0000000-0000-0000-0000-0000000000a4', null, 'Teste do recrutador', (select id from ids where nome = 'visita'),
    '30000000-0000-0000-0000-000000000002', now() + interval '3 days', now() + interval '3 days 30 minutes', 30, 4500);
@@ -110,6 +113,10 @@ select tests.ok(
 select tests.ok(
   tests.linhas($$select 1 from public.appointments where guest_name = 'Fulano de Verdade'$$) = 0,
   'admin demo nao ve encaixe com nome real feito pelo admin real'
+);
+select tests.ok(
+  tests.linhas($$select 1 from public.appointments where guest_name = 'Autor apagado'$$) = 0,
+  'na duvida (encaixe sem autor), o admin demo nao ve'
 );
 select tests.ok(
   (public.admin_dashboard() ->> 'faturamento_mes_cents')::bigint < 999900,

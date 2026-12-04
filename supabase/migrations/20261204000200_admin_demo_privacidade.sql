@@ -9,7 +9,8 @@
 -- =====================================================================
 
 -- true = agendamento "de demonstração": de conta de visitante, ou encaixe
--- criado por visitante (ou sem autor registrado).
+-- criado por visitante. Na dúvida (autor desconhecido, ex.: conta apagada),
+-- é tratado como real e fica escondido do admin demo.
 create or replace function public._agendamento_de_demo(p_client_id uuid, p_criado_por uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -18,8 +19,8 @@ as $$
     when p_client_id is not null then
       exists (select 1 from auth.users u where u.id = p_client_id and u.is_anonymous)
     else
-      p_criado_por is null
-      or exists (select 1 from auth.users u where u.id = p_criado_por and u.is_anonymous)
+      p_criado_por is not null
+      and exists (select 1 from auth.users u where u.id = p_criado_por and u.is_anonymous)
   end;
 $$;
 revoke execute on function public._agendamento_de_demo(uuid, uuid) from public, anon;
