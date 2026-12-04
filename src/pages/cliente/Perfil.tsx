@@ -61,7 +61,7 @@ export default function Perfil() {
       ) : null}
 
       <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
-        {papel.data === 'admin' ? (
+        {papel.data === 'admin' || papel.data === 'admin_demo' ? (
           <Link to="/admin" className={classesDoBotao('primario')}>
             <ShieldCheck className="size-5" aria-hidden />
             {t.cliente.botaoAreaAdmin}

@@ -16,10 +16,19 @@ export type Bloqueio = Tables<'time_off'>;
 
 // ---------- Papel do usuário logado ----------
 
-export async function buscarMeuPapel(userId: string): Promise<Papel> {
-  const { data, error } = await supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle();
-  if (error) throw error;
-  return data?.role ?? 'cliente';
+/** Papel como o site enxerga: inclui o admin de demonstração (demo do portfólio). */
+export type PapelNaTela = Papel | 'admin_demo';
+
+export async function buscarMeuPapel(userId: string): Promise<PapelNaTela> {
+  const [papel, demo] = await Promise.all([
+    supabase.from('user_roles').select('role').eq('user_id', userId).maybeSingle(),
+    supabase.from('demo_admins').select('user_id').eq('user_id', userId).maybeSingle(),
+  ]);
+  if (papel.error) throw papel.error;
+  if (demo.error) throw demo.error;
+  if (papel.data?.role === 'admin') return 'admin';
+  if (demo.data) return 'admin_demo';
+  return papel.data?.role ?? 'cliente';
 }
 
 // ---------- Painel ----------

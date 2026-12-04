@@ -59,6 +59,25 @@ export async function entrarComoVisitante(): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * "Testar como admin" (demo do portfólio): entra como visitante, se ainda não
+ * estiver logado, e pede ao banco para virar admin de demonstração. O banco só
+ * aceita se o modo demonstração estiver ligado e a conta for de visitante.
+ */
+export async function entrarComoAdminDemo(): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) {
+    const { error } = await supabase.auth.signInAnonymously({
+      options: {
+        data: { full_name: 'Visitante (admin demo)', accepted_terms: 'true', marketing_opt_in: 'false' },
+      },
+    });
+    if (error) throw error;
+  }
+  const { error } = await supabase.rpc('entrar_como_admin_demo');
+  if (error) throw error;
+}
+
 export async function sair(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

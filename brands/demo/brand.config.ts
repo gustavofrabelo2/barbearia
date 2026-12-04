@@ -59,5 +59,7 @@ export const brand: BrandConfig = {
     fotoPerfil: false,
     // Demo do portfólio: deixa visitantes testarem sem criar conta.
     modoVisitante: true,
+    // Demo do portfólio: recrutadores podem abrir o painel do admin (dados voltam ao original todo dia).
+    adminDemo: true,
   },
 };

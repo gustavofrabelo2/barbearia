@@ -2,6 +2,7 @@ import { CalendarDays, Scissors, Settings, Users, UserRound, type LucideIcon } f
 import { Link, NavLink, Outlet } from 'react-router';
 
 import { brand, images } from '@/brand';
+import { useMeuPapel } from '@/features/admin/papel';
 import { juntarClasses } from '@/lib/classes';
 import { t } from '@/strings/pt-BR';
 
@@ -22,6 +23,10 @@ const MENU: ItemDoMenu[] = [
 
 /** Moldura da área do admin: menu no topo (computador) ou abas embaixo (celular). */
 export function LayoutAdmin() {
+  // Admin de demonstração não mexe em acessos: a aba Equipe some (o banco também recusa).
+  const ehDemo = useMeuPapel().data === 'admin_demo';
+  const menu = ehDemo ? MENU.filter((item) => item.para !== '/admin/equipe') : MENU;
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
@@ -34,7 +39,7 @@ export function LayoutAdmin() {
             </span>
           </Link>
           <nav aria-label={t.comum.menuPrincipal} className="hidden items-center gap-1 md:flex">
-            {MENU.map((item) => (
+            {menu.map((item) => (
               <NavLink
                 key={item.para}
                 to={item.para}
@@ -59,6 +64,12 @@ export function LayoutAdmin() {
         </div>
       </header>
 
+      {ehDemo ? (
+        <p role="note" className="border-b border-border bg-surface-alt px-4 py-2 text-center text-sm text-muted">
+          {t.admin.bannerDemo}
+        </p>
+      ) : null}
+
       <main id="conteudo" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:pb-10">
         <Outlet />
       </main>
@@ -67,8 +78,8 @@ export function LayoutAdmin() {
         aria-label={t.comum.menuPrincipal}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-5">
-          {MENU.map(({ para, rotulo, icone: Icone, exato }) => (
+        <ul className={juntarClasses('grid', ehDemo ? 'grid-cols-4' : 'grid-cols-5')}>
+          {menu.map(({ para, rotulo, icone: Icone, exato }) => (
             <li key={para}>
               <NavLink
                 to={para}

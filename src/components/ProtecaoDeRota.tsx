@@ -45,7 +45,7 @@ export function SoLogado({ children }: { children: ReactNode }) {
 export function SoAdmin({ children }: { children: ReactNode }) {
   const papel = useMeuPapel();
   if (papel.isPending) return <CarregandoPagina />;
-  if (papel.data !== 'admin') {
+  if (papel.data !== 'admin' && papel.data !== 'admin_demo') {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <EmptyState icone={ShieldAlert} titulo={t.admin.semPermissaoTitulo} texto={t.admin.semPermissaoTexto}>

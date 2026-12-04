@@ -28,6 +28,12 @@ export interface BrandFeatures {
    * anônimo DESLIGADO no painel do Supabase (é isso que protege de verdade).
    */
   modoVisitante: boolean;
+  /**
+   * Botão "Testar como admin" (admin de demonstração). Só para a demo do portfólio.
+   * Quem protege de verdade é o banco: só funciona com shop_settings.demo_mode
+   * ligado (padrão desligado). Numa barbearia de verdade: false.
+   */
+  adminDemo: boolean;
 }
 
 export interface OnboardingSlide {

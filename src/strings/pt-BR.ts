@@ -66,6 +66,9 @@ export const t = {
     avisoVisitante:
       'Cria uma conta temporária de demonstração, apagada em até 7 dias. Ao entrar, você aceita os termos de uso.',
     erroVisitante: 'Não foi possível entrar como visitante agora. Tente criar uma conta.',
+    botaoTestarAdmin: 'Testar como administrador',
+    avisoAdminDemo: 'Painel completo da barbearia, sem cadastro. É uma demonstração: os dados voltam ao original todo dia.',
+    erroAdminDemo: 'Não foi possível abrir a demonstração do admin agora. Tente de novo em instantes.',
     erroConfirmarSenha: 'Confirme a senha.',
     erroSenhasDiferentes: 'As senhas não são iguais.',
     erroNomeObrigatorio: 'Informe seu nome completo.',
@@ -148,6 +151,8 @@ export const t = {
     abaEquipe: 'Equipe',
     abaAjustes: 'Ajustes',
     voltarAoSite: 'Ver como cliente',
+    bannerDemo:
+      'Modo demonstração: pode mexer à vontade. Tudo volta ao original todo dia às 4h. Por privacidade, aqui você só vê agendamentos de visitantes.',
     semPermissaoTitulo: 'Área restrita',
     semPermissaoTexto: 'Só o administrador da barbearia acessa esta página.',
     salvar: 'Salvar',

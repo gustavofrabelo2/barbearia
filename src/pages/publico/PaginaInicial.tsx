@@ -3,6 +3,7 @@ import { AtSign, CalendarCheck, Clock, Crown, MapPin, MessageCircle, type Lucide
 import { Link, useNavigate } from 'react-router';
 
 import { brand, images } from '@/brand';
+import { BotaoAdminDemo } from '@/components/BotaoAdminDemo';
 import { BotaoVisitante } from '@/components/BotaoVisitante';
 import { classesDoBotao } from '@/components/ui/estilos';
 import { SkeletonLista } from '@/components/ui/Skeleton';
@@ -39,8 +40,9 @@ export default function PaginaInicial() {
           )}
         </div>
         {sessao ? null : (
-          <div className="w-full max-w-sm">
+          <div className="flex w-full max-w-sm flex-col gap-4">
             <BotaoVisitante aoEntrar={() => void navegar('/app')} />
+            <BotaoAdminDemo />
           </div>
         )}
       </section>
