@@ -54,7 +54,7 @@ export const brand: BrandConfig = {
     pagamentoNoApp: false,
     fidelidade: false,
     multiplasUnidades: false,
-    loginGoogle: false,
+    loginGoogle: true,
     loginApple: false,
     fotoPerfil: false,
     // Demo do portfólio: deixa visitantes testarem sem criar conta.
